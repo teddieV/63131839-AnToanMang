@@ -44,7 +44,7 @@ Bấm vào thẻ để mở chương.
 
 [Tổng quan](kien-thuc/01-tong-quan.md) · [Firewall, ACL](kien-thuc/02-firewall-acl.md) · [IDS, IPS](kien-thuc/03-ids-ips.md) · [NAT, VLAN, DMZ](kien-thuc/04-nat-vlan-dmz.md) · [Mật mã](kien-thuc/05-mat-ma.md) · [**Tra cứu lệnh**](kien-thuc/tra-cuu-lenh.md)
 
-**Sổ mạng** trong [`docs/index.html`](docs/index.html) là trang ôn tập tương tác: 9 bước từ một máy tới mạng có DMZ, IDS và VPN, bấm nút để xem gói tin đi hay bị chặn. Tải về rồi mở bằng trình duyệt. Sơ đồ trong trang đã đơn giản hóa, tên cổng có thể khác lab.
+**Sổ mạng** trong [`docs/index.html`](https://teddiev.github.io/63131839-AnToanMang/) là trang ôn tập tương tác: 9 bước từ một máy tới mạng có DMZ, IDS và VPN, bấm nút để xem gói tin đi hay bị chặn. Sơ đồ trong trang đã đơn giản hóa, tên cổng có thể khác lab.
 
 ## Ba điều rút ra
 
