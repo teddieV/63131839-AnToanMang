@@ -34,28 +34,28 @@ a[0].save(sys.argv[2],save_all=True,append_images=a[1:],duration=[d for _,d in k
 
 // ---------- Bìa: gói tin cầm hộ chiếu đi qua từng cửa ----------
 // Số liệu lấy từ Lab 3.0: PC3 ping web server được (ACL 101 dòng 40), ping vào INSIDE bị chặn (dòng 10)
-const goiTin = `<g id="goi"><rect x="-52" y="-36" width="104" height="72" rx="7" fill="#fff" stroke="${XANH}" stroke-width="5"/>
+const veGoi = (id, mieng) => `<g id="${id}"><rect x="-52" y="-36" width="104" height="72" rx="7" fill="#fff" stroke="${XANH}" stroke-width="5"/>
 <path d="M-49 -32L0 4L49 -32" fill="none" stroke="${XANH}" stroke-width="5" stroke-linejoin="round"/>
 <circle cx="-20" cy="10" r="4.5" fill="${XANH}"/><circle cx="20" cy="10" r="4.5" fill="${XANH}"/>
-<path id="mieng" d="" fill="none" stroke="${XANH}" stroke-width="4" stroke-linecap="round"/>
+<path id="${mieng}" d="M-9 23H9" fill="none" stroke="${XANH}" stroke-width="4" stroke-linecap="round"/>
 <g transform="translate(38,6) rotate(10)"><rect width="30" height="40" rx="3" fill="${XANH}"/><circle cx="15" cy="16" r="7" fill="none" stroke="#d9b45a" stroke-width="2"/><path d="M7 30H23" stroke="#d9b45a" stroke-width="2"/></g></g>`;
-const cua = (x, ten, mang, id) => `<g transform="translate(${x},0)"><text y="178" text-anchor="middle" font-size="36" font-weight="800">${ten}</text><text y="202" text-anchor="middle" font-size="19" font-weight="500" fill="#41574f">${mang}</text>
-<rect x="-9" y="216" width="18" height="184" rx="4" fill="#c7e2d5"/><rect id="${id}" x="-9" y="216" width="18" height="184" rx="4" fill="${XANH}"/></g>`;
+const cua = (x, ten, mang, id) => `<g transform="translate(${x},0)"><text y="136" text-anchor="middle" font-size="36" font-weight="800">${ten}</text><text y="160" text-anchor="middle" font-size="19" font-weight="500" fill="#41574f">${mang}</text>
+<rect x="-9" y="250" width="18" height="110" rx="4" fill="#c7e2d5"/><rect id="${id}" x="-9" y="250" width="18" height="110" rx="4" fill="${XANH}"/></g>`;
 const dau = (id, x, y, mau, chu, phu) => `<g id="${id}" data-x="${x}" data-y="${y}" opacity="0"><ellipse rx="112" ry="56" fill="${GIAY}" fill-opacity=".88" stroke="${mau}" stroke-width="7"/><ellipse rx="101" ry="46" fill="none" stroke="${mau}" stroke-width="2"/><text y="9" text-anchor="middle" font-size="52" font-weight="800" fill="${mau}">${chu}</text><text y="34" text-anchor="middle" font-size="19" font-weight="700" fill="${mau}">${phu}</text></g>`;
 
-const bia = `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="540" viewBox="0 0 1000 540" font-family="Barlow Condensed" fill="${XANH}">
-<rect width="1000" height="540" rx="18" fill="${XANH}"/><rect x="18" y="18" width="964" height="504" rx="12" fill="${GIAY}"/>
+const bia = `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="580" viewBox="0 0 1000 580" font-family="Barlow Condensed" fill="${XANH}">
+<rect width="1000" height="580" rx="18" fill="${XANH}"/><rect x="18" y="18" width="964" height="544" rx="12" fill="${GIAY}"/>
 <text x="46" y="94" font-size="72" font-weight="800">AN TOÀN MẠNG</text>
 <text x="954" y="62" text-anchor="end" font-size="23" font-weight="700">Học phần NEC355</text>
 <text x="954" y="90" text-anchor="end" font-size="21" font-weight="500" fill="#41574f">Trần Văn Việt Anh</text>
-<path d="M60 310H940" stroke="${XANH}" stroke-width="3" stroke-dasharray="2 13" stroke-linecap="round"/>
-<text x="135" y="178" text-anchor="middle" font-size="36" font-weight="800">OUTSIDE</text><text x="135" y="202" text-anchor="middle" font-size="19" font-weight="500" fill="#41574f">192.168.122.0/24</text>
+<path d="M60 305H940" stroke="${XANH}" stroke-width="3" stroke-dasharray="2 13" stroke-linecap="round"/>
+<text x="135" y="136" text-anchor="middle" font-size="36" font-weight="800">OUTSIDE</text><text x="135" y="160" text-anchor="middle" font-size="19" font-weight="500" fill="#41574f">192.168.122.0/24</text>
 ${cua(430, 'DMZ', '172.16.1.0/24', 'c1')}${cua(790, 'INSIDE', '192.168.1.0/24', 'c2')}
-${goiTin}
-${dau('d1', 430, 386, LUC, 'PERMIT', 'ACL 101, dòng 40')}${dau('d2', 790, 386, DO, 'DENY', 'ACL 101, dòng 10')}
-<rect x="18" y="432" width="964" height="90" fill="#fff"/>
-<text id="loi" x="46" y="474" font-size="31" font-weight="700"></text>
-<text id="ma" x="46" y="504" font-size="22" font-family="Share Tech Mono" fill="#41574f"></text></svg>`;
+${veGoi('goi1', 'mieng1')}${veGoi('goi2', 'mieng2')}
+${dau('d1', 430, 214, LUC, 'PERMIT', 'ACL 101, dòng 40')}${dau('d2', 790, 214, DO, 'DENY', 'ACL 101, dòng 10')}
+<rect x="18" y="462" width="964" height="100" fill="#fff"/>
+<text id="loi" x="46" y="508" font-size="31" font-weight="700"></text>
+<text id="ma" x="46" y="540" font-size="22" font-family="Share Tech Mono" fill="#41574f"></text></svg>`;
 
 const VE = () => {
   const XANH = '#14352c', LUC = '#0b5d4a', DO = '#b3261e';
@@ -68,29 +68,38 @@ const VE = () => {
     e.setAttribute('opacity', t < t0 ? 0 : kep(k * 2));
     e.setAttribute('transform', `translate(${e.dataset.x},${e.dataset.y}) rotate(-9) scale(${(2.2 - 1.2 * k * k) * .8})`);
   };
+  const cuoi = (v) => v * v * (3 - 2 * v);
   window.ve = (t) => {
-    let x = 135, rung = 0, nghieng = 0, cao = 0;
-    if (t < 1.4) x = di(t, .3, 1.4, 135, 345);
-    else if (t < 2.3) x = 345;
-    else if (t < 3.5) x = di(t, 2.3, 3.5, 345, 718);
-    else if (t < 4.3) { x = 718; if (t < 3.9) rung = Math.sin(t * 60) * 5 * (t > 3.7 ? 1 : 0); }
-    else { const k = kep((t - 4.3) / .7); x = di(t, 4.3, 5, 718, 575); cao = -70 * Math.sin(Math.PI * k); nghieng = -24 * Math.sin(Math.PI * k); }
-    $('goi').setAttribute('transform', `translate(${x + rung},${310 + cao}) rotate(${nghieng})`);
-    $('mieng').setAttribute('d', t >= 3.7 ? 'M-11 26Q0 17 11 26' : t >= 1.65 ? 'M-11 20Q0 30 11 20' : 'M-9 23H9');
+    // gói thứ nhất: qua cửa DMZ rồi dừng ở web server
+    const x1 = t < 1.4 ? di(t, .3, 1.4, 135, 345) : di(t, 2.0, 2.7, 345, 515);
+    $('goi1').setAttribute('transform', `translate(${x1},305)`);
+    $('mieng1').setAttribute('d', t >= 1.65 ? 'M-11 20Q0 30 11 20' : 'M-9 23H9');
+    // gói thứ hai: xuất phát từ OUTSIDE, đi vòng dưới cửa DMZ
+    let x = di(t, 3.2, 5.0, 135, 718), y = 305, rung = 0, nghieng = 0;
+    y += 103 * cuoi(kep((x - 220) / 125)) * (1 - cuoi(kep((x - 600) / 105)));
+    if (t > 5.2 && t < 5.4) rung = Math.sin(t * 60) * 5;
+    if (t >= 5.6) {
+      const k = kep((t - 5.6) / .6);
+      x = di(t, 5.6, 6.2, 718, 640); y -= 45 * Math.sin(Math.PI * k); nghieng = -24 * Math.sin(Math.PI * k);
+    }
+    $('goi2').setAttribute('transform', `translate(${x + rung},${y}) rotate(${nghieng})`);
+    $('goi2').setAttribute('opacity', kep((t - 2.8) / .3));
+    $('mieng2').setAttribute('d', t >= 5.2 ? 'M-11 26Q0 17 11 26' : 'M-9 23H9');
     dong('d1', t, 1.55);
-    dong('d2', t, 3.65);
-    const mo = kep((t - 1.9) / .35);
-    $('c1').setAttribute('height', 184 * (1 - .82 * mo));
+    dong('d2', t, 5.15);
+    // cửa DMZ mở cho gói thứ nhất rồi đóng lại
+    const mo = kep((t - 1.8) / .3) * (1 - kep((t - 2.75) / .3));
+    $('c1').setAttribute('height', 110 * (1 - .82 * mo));
     const buoc = t < 1.55 ? ['Gói tin từ Internet muốn vào mạng.', 'PC3 192.168.122.33  →  web server 172.16.1.200  ·  ICMP', XANH]
-      : t < 2.3 ? ['Cửa DMZ: cho qua.', 'permit icmp any host 172.16.1.200', LUC]
-      : t < 3.65 ? ['Nó đi tiếp, đổi đích sang máy nội bộ.', 'PC3 192.168.122.33  →  PC1 192.168.1.10  ·  ICMP', XANH]
+      : t < 2.8 ? ['Cửa DMZ: cho qua.', 'permit icmp any host 172.16.1.200', LUC]
+      : t < 5.15 ? ['Gói thứ hai xin vào máy nội bộ.', 'PC3 192.168.122.33  →  PC1 192.168.1.10  ·  ICMP', XANH]
       : ['Cửa INSIDE: chặn. Gói tin bật lại.', 'deny ip any 192.168.1.0 0.0.0.255', DO];
     $('loi').textContent = buoc[0]; $('loi').setAttribute('fill', buoc[2]); $('ma').textContent = buoc[1];
   };
 };
 
 {
-  const p = await b.newPage({ viewport: { width: 1000, height: 540 }, deviceScaleFactor: 1.6 });
+  const p = await b.newPage({ viewport: { width: 1000, height: 580 }, deviceScaleFactor: 1.6 });
   await p.setContent(`<!doctype html><meta charset="utf-8">${PHONG}<style>body{margin:0}svg{display:block}</style>${bia}`, { waitUntil: 'load' });
   await p.evaluate(() => document.fonts.ready);
   await p.evaluate(VE);
@@ -101,7 +110,7 @@ const VE = () => {
     await p.screenshot({ path: f });
     khung.push([f, ms]);
   };
-  const HET = 5.2, FPS = 15;
+  const HET = 6.7, FPS = 15;
   await chup(HET, 900); // khung đầu là cảnh cuối, để ảnh tĩnh cũng đọc được
   for (let i = 0; i < HET * FPS; i++) await chup(i / FPS, Math.round(1000 / FPS));
   await chup(HET, 700);

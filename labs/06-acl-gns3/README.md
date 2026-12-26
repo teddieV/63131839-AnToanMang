@@ -65,6 +65,9 @@ Cấm Kế Toán dùng FTP tới `192.168.1.20`, dịch vụ khác vẫn đi. AC
   <br><sub>Ping tới FTP server vẫn được, chỉ TCP 20 và 21 bị cấm</sub>
 </p>
 
+> [!IMPORTANT]
+> **Chưa kiểm chứng.** Báo cáo chưa có ảnh thử FTP bị chặn. VPCS không có lệnh `ftp`; có thể thử bằng `ping 192.168.1.20 -P 6 -p 21` (gửi TCP tới cổng 21) rồi xem `show access-lists 101`.
+
 ---
 
 <p align="center"><a href="../05-mat-ma">← Chương 5. Mật mã</a> &nbsp;·&nbsp; <a href="../../README.md"><b>Trang chính</b></a> &nbsp;·&nbsp; <a href="../07-nat-gns3">Chương 7. NAT →</a></p>

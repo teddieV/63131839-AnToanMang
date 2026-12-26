@@ -20,6 +20,9 @@ Cấu hình cả ba ví dụ: [`nat-3-vi-du.cfg`](cau-hinh/nat-3-vi-du.cfg) · [
   <br><sub>Bảng NAT ví dụ 1</sub>
 </p>
 
+> [!IMPORTANT]
+> **Cần làm lại.** Trong bảng NAT, *Inside global* và *Outside global* đều là `202.1.1.10`: địa chỉ NAT của server trùng với IP máy INTERNET. Phép thử lại ping từ trong ra, nên chưa chứng minh được bên ngoài vào được server. Nên đổi địa chỉ NAT, ví dụ `202.1.1.100`, rồi ping từ máy INTERNET vào.
+
 ## Ví dụ 2: Dynamic NAT
 
 Mỗi máy lấy một IP từ pool `202.1.1.177` đến `202.1.1.185`.

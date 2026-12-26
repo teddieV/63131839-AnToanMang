@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/hinh/bia-dong.webp" width="100%" alt="An toàn mạng. Một gói tin từ Internet đi tới cửa DMZ và được đóng dấu PERMIT, đi tiếp tới cửa INSIDE thì bị đóng dấu DENY và bật lại">
+  <img src="docs/hinh/bia-dong.webp" width="100%" alt="An toàn mạng. Gói thứ nhất từ Internet qua cửa DMZ và được đóng dấu PERMIT. Gói thứ hai đi vòng dưới cửa DMZ tới cửa INSIDE, bị đóng dấu DENY và bật lại">
 </p>
 
 # An toàn mạng (NEC355)
@@ -16,11 +16,13 @@
 
 <p align="center"><a href="https://teddiev.github.io/63131839-AnToanMang/"><b>Mở Sổ mạng →</b></a><br><sub>9 bước từ một máy tới mạng có DMZ, IDS và VPN. Sơ đồ đã đơn giản hóa, tên cổng có thể khác lab.</sub></p>
 
-## Đã mã hóa AES mà vẫn nhìn ra hình.
+## Đã mã hóa AES mà vẫn lộ họa tiết
 
 <p align="center">
   <a href="labs/05-mat-ma"><img src="docs/hinh/ecb-cbc.png" width="100%" alt="Ảnh gốc, mã hóa AES chế độ ECB còn lộ họa tiết, chế độ CBC thành nhiễu"></a>
 </p>
+
+<p align="center">ECB mã hóa các khối giống nhau thành kết quả giống nhau, CBC thì không.</p>
 
 ## Tám chương
 
@@ -70,12 +72,14 @@
 - `.pkt`: mở bằng Cisco Packet Tracer 8.x.
 - `.gns3`: chỉ có sơ đồ, **không kèm cấu hình và image**. Cần tự có image Cisco c7200, IOU L2 và máy ảo tương ứng, rồi dán cấu hình trong thư mục `cau-hinh`. Đặt mỗi file `.gns3` vào một thư mục riêng trước khi mở.
 - File `.cfg` được soạn lại từ báo cáo, chưa chạy lại nguyên file.
+- Những chỗ chưa kiểm chứng: [CAN-KIEM-LAI.md](CAN-KIEM-LAI.md).
 
 </details>
 
 <details>
 <summary><b>Nguồn</b></summary>
 
+- Mai Cường Thọ, bài giảng và hướng dẫn thực hành học phần NEC355, Trường Đại học Nha Trang. Đề bài các lab và mã Caesar lấy từ đây.
 - TiiLaZ, [loạt bài GNS3 và pfSense](https://tiilaz.com): Lab 2.2.1, 3.0, 3.1, 3.2, 4.1.
 - Huỳnh Nguyên Chính (2013), *Giáo trình Mạng máy tính nâng cao*: đề bài chương 6, 7, 8.
 

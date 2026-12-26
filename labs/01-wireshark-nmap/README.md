@@ -60,6 +60,9 @@ tcp.flags.syn == 1 and tcp.flags.ack == 0
 Dấu hiệu nhận biết: số gói SYN tăng vọt, gần như cùng một nguồn, rất ít bắt tay hoàn tất.
 Phòng chống: bật SYN cookies (`net.ipv4.tcp_syncookies=1`), giới hạn tốc độ kết nối mới, lọc ở firewall.
 
+> [!IMPORTANT]
+> **Cần kiểm lại.** Ảnh chụp lệnh trong báo cáo gõ `hping3 -s` (chữ thường, là cổng nguồn) nên công cụ báo `NO FLAGS are set`. Cờ SYN phải là `-S` viết hoa. Lab cũng chưa đo ảnh hưởng lên máy đích, ví dụ thời gian phản hồi web trong lúc bị flood.
+
 ## Lab 1.2: Quét dịch vụ và lỗ hổng
 
 ```bash

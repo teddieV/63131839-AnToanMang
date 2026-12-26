@@ -85,6 +85,11 @@ Phần cuối ghép Static NAT cho server với PAT cho người dùng, giống 
   <br><sub>nslookup tới 10.10.10.11 bị timeout</sub>
 </p>
 
+> [!IMPORTANT]
+> **Cần kiểm lại hai chỗ.**
+> 1. Báo cáo ghi DNS thành công, nhưng ảnh là timeout. ACL đã mở UDP 53, nên thử kiểm tra dịch vụ DNS trên server đã bật và có bản ghi `www.example.com` chưa.
+> 2. Theo lý thuyết, ACL không nhớ kết nối: `INTERNET_TO_DMZ` phải chặn gói trả lời từ Internet về LAN, và `DMZ_TO_LAN` phải chặn gói trả lời của web về LAN. Ảnh lại cho thấy cả hai đều thông, nên có thể chụp trước khi gắn đủ ACL. Mở file `.pkt`, chạy lại và xem bộ đếm match.
+
 File: [`lab-4.2-dmz.pkt`](lab-4.2-dmz.pkt) · [cấu hình](cau-hinh/lab-4.2-Firewall_Router.cfg)
 
 ---

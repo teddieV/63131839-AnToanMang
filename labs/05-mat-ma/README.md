@@ -78,6 +78,10 @@ sha256sum -c checksums.txt
 
 Băm chỉ phát hiện file đã đổi. Nó không chứng minh ai tạo file, muốn vậy cần chữ ký số như Lab 3.
 
+## Chưa có trong báo cáo
+
+Hướng dẫn của môn còn các phần này, báo cáo chưa ghi lại kết quả: hiệu ứng thác đổ của SHA-256 (4.2), PBKDF2 kèm salt cho mật khẩu, mã hóa lai RSA + AES, bắt gói TLS handshake và xem chứng chỉ X.509 (Lab 5).
+
 ---
 
 <p align="center"><a href="../04-nat-dmz-cisco">← Chương 4. NAT, DMZ trên Cisco</a> &nbsp;·&nbsp; <a href="../../README.md"><b>Trang chính</b></a> &nbsp;·&nbsp; <a href="../06-acl-gns3">Chương 6. ACL nhiều phòng ban →</a></p>

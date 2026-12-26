@@ -109,6 +109,9 @@ Luật xét từ trên xuống, khớp là dừng:
 
 **So với Lab 3.0:** INSIDE → OUTSIDE chạy ngay mà không cần luật cho chiều về, vì pfSense là firewall stateful, nhớ kết nối đã mở.
 
+> [!IMPORTANT]
+> **Chưa kiểm chứng.** Báo cáo chưa có ảnh thử OUTSIDE → DMZ và DMZ → INSIDE qua pfSense. Ảnh luật DMZ chụp lúc chưa bấm *Apply Changes*. Metasploitable2 không mở cổng 443 nên luật HTTPS cũng chưa thử được.
+
 File: [project GNS3](gns3/lab-3.2-dmz-pfsense.gns3) (cần tự có máy ảo pfSense, Kali, Metasploitable2)
 
 ---
