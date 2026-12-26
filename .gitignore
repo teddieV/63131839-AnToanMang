@@ -1,0 +1,32 @@
+# Khóa và mật khẩu
+*.pem
+*.key
+*.p12
+.env
+
+# Ảnh hệ điều hành, máy ảo: nặng và có bản quyền
+*.image
+*.bin
+*.iso
+*.ova
+*.vdi
+*.qcow2
+
+# File bắt gói có thể chứa mật khẩu
+*.pcap
+*.pcapng
+
+# File tạo ra khi chạy lab
+image_ecb.bmp
+image_cbc.bmp
+*.enc
+*.sig
+project-files/
+
+.DS_Store
+Thumbs.db
+
+# Khi chạy lại script tạo ảnh
+node_modules/
+package.json
+package-lock.json

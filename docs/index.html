@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sổ mạng của Anh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: sổ ôn tập riêng, rõ ràng, dễ nhớ
+   IDEA bàn lab GNS3: một sơ đồ mạng lớn dần qua 9 bước, đúng như các lab đã làm
+   PICTURE sơ đồ topology sống, gói tin chạy, bị chặn thì đỏ
+   COLOUR panel thép #d5dbe0, đen, trắng, đỏ báo động #e8251a; đêm #16191c
+   TYPE Inter Tight 600 + Inter
+   LAYOUT laptop: thanh bước trên cùng, sơ đồ 60% trái + ghi nhớ phải; điện thoại: tiêu đề, sơ đồ, nút, ghi nhớ */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--ink:light-dark(#0d0f11,#f1f3f5);--panel:light-dark(#d5dbe0,#23292e);--panel2:light-dark(#e9edf0,#1c2125);--mute:light-dark(#4a535b,#a9b2ba);--red:#e8251a;--line:light-dark(#9aa5ae,#4b555d);--z1:light-dark(#c3ccd3,#2c343a);--z2:light-dark(#f4d2cf,#43201d);--z3:light-dark(#e6e9ec,#1f2428)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(30px,4.4vw,48px);text-wrap:balance;max-width:16ch}
+.top p{margin:8px 0 0;color:var(--mute);max-width:56ch}
+.score{display:flex;gap:8px;flex-wrap:wrap}
+.score div{background:var(--panel);padding:8px 14px;border-radius:10px;white-space:nowrap}
+.score b{font:700 22px "Inter Tight",sans-serif;display:block}
+.score span{font-size:13px;color:var(--mute)}
+.rail{display:flex;gap:6px;overflow-x:auto;padding:16px 0 4px;scroll-snap-type:x proximity}
+.rail button{flex:none;scroll-snap-align:start;font:500 14px Inter,sans-serif;color:var(--ink);background:var(--panel2);border:1px solid transparent;border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.rail button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.rail button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.rail i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;border:1.5px solid currentColor}
+.rail button.done i{background:var(--red);border-color:var(--red);color:#fff}
+.bar{height:6px;background:var(--panel2);border-radius:3px;margin-top:10px;overflow:hidden}
+.bar div{height:100%;background:var(--red);transition:width .4s}
+</style>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Mạng của mình, từ 1 máy lên doanh nghiệp</h1>
+      <p>Sổ ôn môn An toàn mạng (NEC355). Mỗi bước thêm một lớp bảo vệ lên cùng một sơ đồ, giống các lab GNS3 và pfSense đã làm.</p>
+    </div>
+  </div>
+  <nav class="rail" id="rail" aria-label="Các bước"></nav>
+  <div class="bar" aria-hidden="true"><div id="prog" style="width:0"></div></div>
+</div></header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+.board{background:var(--panel);border-radius:16px;padding:14px;position:sticky;top:12px}
+.fig{position:relative;min-height:340px;height:clamp(340px,46vw,520px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;border-radius:10px}
+.fig>canvas:active{cursor:grabbing}
+.lab{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;font:500 13px Inter,sans-serif;white-space:nowrap;background:var(--bg);color:var(--ink);padding:2px 8px;border-radius:6px;box-shadow:0 1px 0 var(--line)}
+.lb.zn{font-weight:700;background:transparent;box-shadow:none;padding:0}
+.lb.red{background:var(--red);color:#fff;font-weight:700}
+.vctl{position:absolute;top:6px;right:6px;display:flex;gap:6px;z-index:2}
+.vctl button{min-width:44px;min-height:44px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.vctl button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.vctl button[hidden]{display:none}
+svg text{font:500 13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ctl button,.btn{font:500 14px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+.ctl button:hover,.btn:hover{background:var(--panel2)}
+.ctl button:focus-visible,.btn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.res{margin-top:10px;min-height:48px;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:15px}
+.res b.ok{color:var(--ink)}.res b.no{color:var(--red)}
+.side h2{font-size:clamp(26px,3vw,34px)}
+.side .lead{color:var(--mute);margin:8px 0 14px}
+.side ul{margin:0 0 16px;padding-left:20px}
+.side li{margin:6px 0}
+.side h3{font-size:18px;margin:18px 0 8px}
+pre{background:var(--panel2);border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.5;margin:0;overflow-x:auto;white-space:pre}
+.cpy{float:right;font-size:13px;min-height:32px;padding:4px 10px;margin:-4px 0 6px 8px}
+.nav2{display:flex;justify-content:space-between;gap:8px;margin-top:20px;flex-wrap:wrap}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.board{position:static}}
+@media(max-width:600px){.fig{height:470px}}
+</style>
+<main class="band"><div class="wrap stage">
+  <section class="board" aria-label="Sơ đồ mạng">
+    <div class="fig"><svg id="svg" role="img" aria-label="Sơ đồ topology"></svg><canvas id="cv" hidden aria-label="Sơ đồ topology 3D, kéo ngang để xoay"></canvas><div class="lab" id="lab"></div>
+      <div class="vctl"><button type="button" id="zin" aria-label="Phóng to" hidden>+</button><button type="button" id="zout" aria-label="Thu nhỏ" hidden>−</button><button type="button" id="rst" aria-label="Đặt lại góc nhìn" hidden>↺</button><button type="button" id="mode">2D</button></div></div>
+    <div class="ctl" id="tests"></div>
+    <div class="res" id="res" aria-live="polite">Bấm một nút để thả gói tin chạy trên sơ đồ.</div>
+  </section>
+  <section class="side" id="side"></section>
+</div></main>
+
+<style>
+.quiz{border-top:2px solid var(--ink)}
+.quiz h2{font-size:clamp(24px,2.6vw,30px);margin-bottom:6px}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;margin-top:14px}
+.q{background:var(--panel2);border-radius:14px;padding:16px}
+.q p{margin:0 0 10px;font-weight:600}
+.q button{display:block;width:100%;margin:6px 0;font:15px Inter,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;cursor:pointer}
+.q button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.q button.right{border-color:var(--ink);border-width:3px}
+.q button.wrong{border-color:var(--red);color:var(--red)}
+.q .why{font-size:15px;color:var(--mute);margin-top:8px}
+.mark{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mark .btn.on{background:var(--red);border-color:var(--red);color:#fff}
+.caesar{display:grid;gap:8px;background:var(--panel2);padding:12px;border-radius:10px}
+.caesar input[type=text]{font:16px Inter,sans-serif;padding:10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.caesar input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
+.caesar output{font:600 18px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+footer{color:var(--mute);font-size:14px}
+</style>
+<section class="band quiz"><div class="wrap">
+  <h2 id="qt">Tự kiểm tra</h2>
+  <div class="qs" id="qs"></div>
+  <div class="mark"><button class="btn" id="done" type="button">Đánh dấu bước này: đã nhớ</button><span id="cnt" style="color:var(--mute)"></span></div>
+</div></section>
+<footer class="band"><div class="wrap">Tiến độ chỉ lưu trên trình duyệt này. Địa chỉ IP theo đúng lab: LAN 192.168.1.0/24, DMZ 172.16.1.0/24, web server Metasploitable2 172.16.1.200.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const N={
+ pc1:{x:.09,y:.30,t:'pc',l:'PC1 .10'},pc2:{x:.09,y:.55,t:'pc',l:'PC2 .20'},pc3:{x:.09,y:.80,t:'pc',l:'PC3 .30'},
+ sw:{x:.28,y:.55,t:'sw',l:'Switch'},r1:{x:.52,y:.55,t:'rt',l:'Router R1'},
+ web:{x:.57,y:.18,t:'sv',l:'Web .200'},ids:{x:.52,y:.86,t:'ids',l:'Snort'},
+ net:{x:.87,y:.50,t:'net',l:'Internet'},hk:{x:.87,y:.85,t:'hk',l:'Hacker'},rm:{x:.87,y:.15,t:'pc',l:'Ở xa (VPN)'}
+};
+const S=[
+{k:'1 máy & CIA',n:['pc1','net','hk'],L:[['pc1','net'],['net','hk']],
+ lead:'Một máy cắm thẳng Internet. Chưa có gì bảo vệ, nên phải biết mình bảo vệ cái gì trước.',
+ notes:['<b>C – Bí mật</b> (Confidentiality): chỉ người được phép mới đọc được.','<b>I – Toàn vẹn</b> (Integrity): dữ liệu không bị sửa lén.','<b>A – Sẵn sàng</b> (Availability): cần là dùng được. SYN Flood đánh vào chữ A.','Mối đe dọa: thăm dò (Nmap), từ chối dịch vụ (DoS/DDoS), khai thác lỗ hổng, nghe lén, mã độc.'],
+ cmd:'# Tam giác CIA gắn với tấn công\nNghe lén mật khẩu   -> mất C\nSửa gói tin giữa đường -> mất I\nSYN Flood          -> mất A',
+ T:[{l:'Hacker → PC1',p:['hk','net','pc1'],r:'no-guard',m:'Tới thẳng PC1. Không có router, NAT hay firewall nào ở giữa.'}],
+ Q:[{q:'SYN Flood làm hỏng thành phần nào của CIA?',o:['Bí mật','Toàn vẹn','Sẵn sàng'],a:2,w:'Server bận giữ nửa kết nối nên người thật không vào được: mất tính sẵn sàng.'},
+    {q:'Kẻ gian sửa số tiền trong gói tin chuyển khoản là vi phạm…',o:['Toàn vẹn','Sẵn sàng','Bí mật'],a:0,w:'Dữ liệu bị thay đổi trái phép là mất toàn vẹn.'}]},
+{k:'LAN & IP',n:['pc1','pc2','pc3','sw','r1'],L:[['pc1','sw'],['pc2','sw'],['pc3','sw'],['sw','r1']],
+ lead:'Thêm switch và router. Mỗi máy có IP, mask và gateway.',
+ notes:['Cùng mạng thì đi qua switch, khác mạng thì phải qua gateway (router).','/24 = 255.255.255.0, có 254 địa chỉ dùng được.','IP riêng (private): 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16. Không đi ra Internet được nếu không NAT.','Gateway của LAN: 192.168.1.1 (cổng router).'],
+ cmd:'# VPCS trong GNS3\nPC1> ip 192.168.1.10 255.255.255.0 192.168.1.1\nPC1> ping 192.168.1.30\n\n# Router\nR1(config)# interface g0/0\nR1(config-if)# ip address 192.168.1.1 255.255.255.0\nR1(config-if)# no shutdown',
+ T:[{l:'PC1 → PC3 (cùng mạng)',p:['pc1','sw','pc3'],r:'ok',m:'Cùng 192.168.1.0/24 nên switch chuyển thẳng, không cần router.'},{l:'PC1 → gateway',p:['pc1','sw','r1'],r:'ok',m:'PC gửi tới 192.168.1.1 khi đích nằm ngoài mạng của mình.'}],
+ Q:[{q:'192.168.1.10/24 và 192.168.2.10/24 nói chuyện với nhau cần gì?',o:['Chỉ cần switch','Cần router (gateway)','Cần cáp chéo'],a:1,w:'Khác mạng (1.x và 2.x) thì phải định tuyến qua router.'},
+    {q:'Địa chỉ nào là IP riêng?',o:['8.8.8.8','172.20.5.1','172.32.0.1'],a:1,w:'172.16.0.0/12 kéo dài từ 172.16 đến 172.31. 172.32 đã nằm ngoài.'}]},
+{k:'NAT / PAT',n:['pc1','pc2','pc3','sw','r1','net','hk'],L:[['pc1','sw'],['pc2','sw'],['pc3','sw'],['sw','r1'],['r1','net'],['net','hk']],
+ lead:'Router đổi IP riêng thành IP công cộng để cả LAN ra được Internet (lab GNS3 Bài 4).',
+ notes:['<b>Static NAT</b>: 1 riêng ↔ 1 công cộng, cố định (dùng cho server).','<b>Dynamic NAT</b>: lấy từ một pool IP công cộng.','<b>PAT (overload)</b>: nhiều máy dùng chung 1 IP, phân biệt bằng số port.','Phải khai báo ip nat inside / outside đúng cổng. Sai chiều là NAT không chạy.','NAT không phải firewall, nhưng gói lạ từ ngoài vào không có bản dịch nên bị rơi.'],
+ cmd:'R1(config)# access-list 1 permit 192.168.1.0 0.0.0.255\nR1(config)# ip nat inside source list 1 interface g0/1 overload\nR1(config)# interface g0/0\nR1(config-if)# ip nat inside\nR1(config)# interface g0/1\nR1(config-if)# ip nat outside\nR1# show ip nat translations',
+ T:[{l:'PC1 → Internet',p:['pc1','sw','r1','net'],r:'ok',m:'R1 đổi 192.168.1.10:port thành IP cổng g0/1:port mới (PAT), rồi ghi vào bảng NAT.'},{l:'Hacker → PC1',p:['hk','net','r1'],r:'no',m:'Không có dòng nào trong bảng NAT nên R1 không biết chuyển gói đi đâu.'}],
+ Q:[{q:'Từ khóa nào biến Dynamic NAT thành PAT?',o:['overload','static','pool'],a:0,w:'overload cho nhiều máy dùng chung 1 IP qua số port.'},
+    {q:'Web server trong mạng cần được truy cập từ Internet. Chọn loại NAT nào?',o:['PAT','Static NAT','Dynamic NAT'],a:1,w:'Server cần một IP công cộng cố định nên dùng Static NAT (hoặc port forward).'}]},
+{k:'VLAN',n:['pc1','pc2','pc3','sw','r1','net'],L:[['pc1','sw'],['pc2','sw'],['pc3','sw'],['sw','r1','trunk'],['r1','net']],vl:true,
+ lead:'Một switch, chia thành nhiều mạng logic. PC1 và PC2 ở VLAN 10, PC3 ở VLAN 20.',
+ notes:['VLAN tách miền broadcast. Máy khác VLAN không thấy nhau nếu không có router.','<b>Access port</b>: thuộc đúng 1 VLAN, cắm PC.','<b>Trunk port</b>: chở nhiều VLAN, gắn thẻ 802.1Q, nối switch–switch hoặc switch–router.','Định tuyến giữa VLAN: router-on-a-stick (subinterface) hoặc switch lớp 3.'],
+ cmd:'SW(config)# vlan 10\nSW(config-vlan)# name PHONG_A\nSW(config)# interface f0/1\nSW(config-if)# switchport mode access\nSW(config-if)# switchport access vlan 10\nSW(config)# interface g0/1\nSW(config-if)# switchport mode trunk\n\nR1(config)# interface g0/0.10\nR1(config-subif)# encapsulation dot1Q 10\nR1(config-subif)# ip address 192.168.10.1 255.255.255.0',
+ T:[{l:'PC1 → PC2 (cùng VLAN 10)',p:['pc1','sw','pc2'],r:'ok',m:'Cùng VLAN nên switch chuyển thẳng.'},{l:'PC1 → PC3 (khác VLAN)',p:['pc1','sw','r1','sw','pc3'],r:'ok',m:'Phải lên router qua trunk (VLAN 10), router định tuyến sang VLAN 20 rồi đi xuống.'}],
+ Q:[{q:'Cổng switch nối lên router-on-a-stick phải để chế độ nào?',o:['access','trunk','shutdown'],a:1,w:'Trunk mới chở được nhiều VLAN có gắn thẻ 802.1Q.'},
+    {q:'Lệnh nào gán cổng vào VLAN 20?',o:['switchport access vlan 20','vlan 20 access','encapsulation dot1Q 20'],a:0,w:'encapsulation dot1Q là lệnh cho subinterface của router.'}]},
+{k:'ACL',n:['pc1','pc2','pc3','sw','r1','net'],L:[['pc1','sw'],['pc2','sw'],['pc3','sw'],['sw','r1'],['r1','net']],acl:'r1',
+ lead:'Danh sách luật cho phép hoặc chặn gói tin, xét từ trên xuống (lab GNS3 Bài 5).',
+ notes:['<b>Standard</b> (1–99): chỉ xét IP nguồn, đặt <b>gần đích</b>.','<b>Extended</b> (100–199): xét nguồn, đích, giao thức, port, đặt <b>gần nguồn</b>.','Xét từ trên xuống, khớp dòng nào là dừng. Cuối danh sách luôn có <b>deny any</b> ngầm.','Wildcard là mask đảo: /24 → 0.0.0.255, một máy → host x.x.x.x.','Mỗi cổng, mỗi chiều (in/out), mỗi giao thức chỉ gắn được 1 ACL.'],
+ cmd:'R1(config)# access-list 10 deny host 192.168.1.30\nR1(config)# access-list 10 permit any\nR1(config)# interface g0/1\nR1(config-if)# ip access-group 10 out\nR1# show access-lists',
+ T:[{l:'PC1 → Internet',p:['pc1','sw','r1','net'],r:'ok',m:'Không khớp dòng deny, khớp permit any nên được đi.'},{l:'PC3 → Internet',p:['pc3','sw','r1'],r:'no',m:'Khớp "deny host 192.168.1.30" nên bị chặn ở cổng ra g0/1.'}],
+ Q:[{q:'Quên dòng "permit any" sau một dòng deny thì sao?',o:['Chỉ máy bị deny bị chặn','Mọi gói đều bị chặn','ACL bị bỏ qua'],a:1,w:'Cuối ACL có deny any ngầm, nên những gói còn lại cũng bị chặn hết.'},
+    {q:'Wildcard của mạng 192.168.1.0/24 là gì?',o:['255.255.255.0','0.0.0.255','0.0.0.0'],a:1,w:'Wildcard là mask đảo ngược. 0.0.0.0 nghĩa là đúng 1 host.'}]},
+{k:'DMZ',n:['pc1','pc2','pc3','sw','r1','web','net','hk'],L:[['pc1','sw'],['pc2','sw'],['pc3','sw'],['sw','r1'],['r1','web'],['r1','net'],['net','hk']],z:true,acl:'r1',
+ lead:'Tách server công khai ra vùng riêng, để nếu server bị chiếm thì LAN vẫn an toàn (Lab 3.0).',
+ notes:['3 vùng: <b>INSIDE</b> (tin cậy) – <b>DMZ</b> (bán tin cậy) – <b>OUTSIDE</b> (không tin).','Inside → DMZ, Outside: cho phép.','Outside → DMZ: chỉ mở đúng dịch vụ (TCP 80/443).','DMZ → Inside: <b>chặn</b>. Đây là ý chính của DMZ.','Outside → Inside: chặn, chỉ cho gói trả lời.'],
+ cmd:'! Ngoài vào chỉ được web 80\nR1(config)# access-list 110 permit tcp any host 172.16.1.200 eq 80\nR1(config)# access-list 110 deny ip any any\nR1(config)# interface g0/1\nR1(config-if)# ip access-group 110 in\n\n! DMZ không được vào LAN\nR1(config)# access-list 120 deny ip 172.16.1.0 0.0.0.255 192.168.1.0 0.0.0.255\nR1(config)# access-list 120 permit ip any any\nR1(config)# interface g0/2\nR1(config-if)# ip access-group 120 in',
+ T:[{l:'Hacker → Web :80',p:['hk','net','r1','web'],r:'ok',m:'Khớp ACL 110 permit tcp … eq 80.'},{l:'Hacker → PC1',p:['hk','net','r1'],r:'no',m:'Không có luật nào cho ngoài vào LAN nên rơi vào deny.'},{l:'Web → PC1 (web bị chiếm)',p:['web','r1'],r:'no',m:'ACL 120 chặn DMZ → INSIDE. Hacker chiếm được web cũng không đi tiếp được.'},{l:'PC1 → Web',p:['pc1','sw','r1','web'],r:'ok',m:'Inside vào DMZ được phép.'}],
+ Q:[{q:'Luật nào thể hiện đúng ý chính của DMZ?',o:['Inside → DMZ: chặn','DMZ → Inside: chặn','Outside → DMZ: mở hết'],a:1,w:'Server trong DMZ có thể bị chiếm, nên không được phép đi vào LAN.'},
+    {q:'Mail server công khai nên đặt ở vùng nào?',o:['INSIDE','DMZ','OUTSIDE'],a:1,w:'Mọi dịch vụ Internet phải truy cập được thì đặt trong DMZ.'}]},
+{k:'pfSense',n:['pc1','pc2','pc3','sw','r1','web','net','hk'],L:[['pc1','sw'],['pc2','sw'],['pc3','sw'],['sw','r1'],['r1','web'],['r1','net'],['net','hk']],z:true,fw:true,
+ lead:'Thay router + ACL bằng firewall stateful có giao diện web (Lab 3.1 và 3.2).',
+ notes:['Đã cài <b>pfSense CE 2.9.0</b> trên VirtualBox: WAN em0 = NAT, LAN em1 = Host-only, thêm OPT1 làm DMZ.','<b>Stateful</b>: nhớ kết nối đi ra nên gói trả về tự được cho qua, không cần mở luật ngược.','Luật gắn theo cổng, xét chiều đi vào cổng, từ trên xuống, khớp là dừng. WAN mặc định chặn hết.','<b>NAT › Port Forward</b> WAN:80 → 172.16.1.200:80, tự sinh luật firewall đi kèm.','Lab dùng IP riêng ở WAN thì phải bỏ chọn "Block private networks" trên WAN.'],
+ cmd:'Firewall › Rules › WAN\n  Pass  TCP  any  →  172.16.1.200  port 80   (từ Port Forward)\n  (mặc định: block all)\n\nFirewall › Rules › DMZ (OPT1)\n  Block  any  DMZ net  →  LAN net\n  Pass   any  DMZ net  →  any\n\nFirewall › Rules › LAN\n  Pass   any  LAN net  →  any   (mặc định)',
+ T:[{l:'Hacker → Web :80',p:['hk','net','r1','web'],r:'ok',m:'Port Forward WAN:80 → 172.16.1.200 cùng luật Pass đi kèm.'},{l:'Hacker → Web :22',p:['hk','net','r1'],r:'no',m:'Không có luật cho port 22 trên WAN nên bị block mặc định.'},{l:'PC1 → Internet (có trả lời)',p:['pc1','sw','r1','net','r1','sw','pc1'],r:'ok',m:'Bảng state nhớ kết nối nên gói trả lời tự được qua.'}],
+ Q:[{q:'Vì sao không cần luật cho gói trả lời từ Internet về PC1?',o:['Vì có NAT','Vì pfSense là firewall stateful','Vì LAN mặc định block'],a:1,w:'Firewall stateful theo dõi kết nối và tự cho gói trả lời quay về.'},
+    {q:'Luật trên pfSense được xét theo thứ tự nào?',o:['Từ trên xuống, khớp là dừng','Luật block trước rồi pass','Ngẫu nhiên'],a:0,w:'Giống ACL: luật đầu tiên khớp sẽ quyết định.'}]},
+{k:'IDS / IPS',n:['pc1','pc2','pc3','sw','r1','web','ids','net','hk'],L:[['pc1','sw'],['pc2','sw'],['pc3','sw'],['sw','r1'],['r1','web'],['r1','net'],['net','hk'],['r1','ids','span']],z:true,fw:true,
+ lead:'Firewall chỉ nhìn IP và port, còn Snort nhìn vào nội dung gói để nhận ra tấn công.',
+ notes:['<b>IDS</b>: nhận bản sao (SPAN/mirror), chỉ <b>cảnh báo</b>, không làm chậm mạng.','<b>IPS</b>: đứng <b>inline</b>, có thể <b>chặn</b> ngay, nhưng báo nhầm thì chặn nhầm.','Phát hiện bằng <b>chữ ký</b> (nhanh, không bắt được kiểu mới) hoặc <b>bất thường</b> (bắt được kiểu mới, nhiều báo nhầm).','Các tấn công đã thử: Nmap quét, SYN Flood, cửa hậu vsftpd 2.3.4 (tên đăng nhập chứa ":)" sẽ mở port 6200).','Đọc log: Wireshark lọc tcp.flags.syn==1 && tcp.flags.ack==0 để thấy SYN Flood.'],
+ cmd:'# Thăm dò và tấn công (Kali)\nnmap -sS -sV 172.16.1.200\nhping3 -S --flood -p 80 172.16.1.200\nmsf> use exploit/unix/ftp/vsftpd_234_backdoor\n\n# Luật Snort\nalert tcp any any -> $HOME_NET 21 (msg:"vsftpd backdoor"; content:":)"; sid:1000001; rev:1;)\nalert tcp any any -> $HOME_NET any (msg:"SYN scan"; flags:S; threshold:type both, track by_src, count 20, seconds 5; sid:1000002;)',
+ T:[{l:'Nmap quét Web',p:['hk','net','r1','web'],r:'alert',m:'Port 80 được mở nên gói vào tới nơi, nhưng Snort nhận bản sao và cảnh báo SYN scan.'},{l:'Khai thác vsftpd',p:['hk','net','r1'],r:'no',m:'Ở chế độ IPS, Snort khớp content ":)" và hủy gói ngay tại chỗ.'}],
+ Q:[{q:'Khác biệt cốt lõi giữa IDS và IPS?',o:['IDS mã hóa, IPS không','IDS chỉ cảnh báo, IPS đứng inline và chặn được','IPS chỉ dùng cho Wi-Fi'],a:1,w:'IDS nhận bản sao qua SPAN, còn IPS nằm trên đường đi của gói tin.'},
+    {q:'Trong luật Snort, sid dùng để làm gì?',o:['Mã định danh luật','Số port đích','Mức nghiêm trọng'],a:0,w:'Luật tự viết dùng sid từ 1000000 trở lên.'}]},
+{k:'Mật mã & VPN',n:['pc1','pc2','pc3','sw','r1','web','ids','net','hk','rm'],L:[['pc1','sw'],['pc2','sw'],['pc3','sw'],['sw','r1'],['r1','web'],['r1','net'],['net','hk'],['r1','ids','span'],['rm','net','vpn']],z:true,fw:true,caesar:true,
+ lead:'Bảo vệ chính dữ liệu: dù bị nghe lén, kẻ gian cũng chỉ thấy bản mã.',
+ notes:['Mục tiêu: bí mật, toàn vẹn, xác thực, chống chối bỏ.','<b>Caesar</b>: C = (P + k) mod 26. Chỉ có 25 khóa nên thử hết là phá được.','<b>Đối xứng</b> (AES, DES): 1 khóa chung, nhanh, khó trao khóa.','<b>Bất đối xứng</b> (RSA): khóa công khai để mã hóa, khóa riêng để giải. Ký bằng khóa riêng, kiểm tra bằng khóa công khai.','<b>Băm</b> (SHA-256): một chiều, dùng kiểm tra toàn vẹn. <b>PKI/CA</b> xác nhận khóa công khai là của ai.','<b>VPN IPsec / TLS</b>: dùng bất đối xứng để trao khóa, rồi mã hóa dữ liệu bằng đối xứng.'],
+ cmd:'Caesar k=3:  HELLO  ->  KHOOR\nGiải:         C - k mod 26\n\nopenssl enc -aes-256-cbc -in a.txt -out a.enc\nsha256sum a.txt\nopenssl genrsa -out key.pem 2048',
+ T:[{l:'Nhân viên ở xa → PC1 qua VPN',p:['rm','net','r1','sw','pc1'],r:'ok',m:'Gói đi trong đường hầm IPsec đã mã hóa, pfSense giải mã rồi đưa vào LAN.'},{l:'Hacker nghe lén đường VPN',p:['hk','net'],r:'alert',m:'Bắt được gói, nhưng chỉ thấy bản mã ESP vì không có khóa.'}],
+ Q:[{q:'Mã "KHOOR" với k=3 giải ra là gì?',o:['HELLO','NKRRU','HELLA'],a:0,w:'Lùi mỗi chữ 3 vị trí: K→H, H→E, O→L, R→O.'},
+    {q:'Ký số dùng khóa nào để ký?',o:['Khóa công khai của người nhận','Khóa riêng của người gửi','Khóa phiên AES'],a:1,w:'Ký bằng khóa riêng của mình, ai cũng kiểm tra được bằng khóa công khai.'}]}
+];
+const $=id=>document.getElementById(id);
+const svg=$('svg'),side=$('side');
+let cur=0,done=new Set(),anim=null;
+try{done=new Set(JSON.parse(localStorage.getItem('stt-done')||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem('stt-done',JSON.stringify([...done]))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function rail(){
+ $('rail').innerHTML=S.map((s,i)=>`<button type="button" data-i="${i}" class="${done.has(i)?'done':''}" aria-current="${i===cur}"><i>${done.has(i)?'✓':i+1}</i>${s.k}</button>`).join('');
+ $('prog').style.width=(done.size/S.length*100)+'%';
+ $('cnt').textContent=`Đã nhớ ${done.size}/${S.length} bước`;
+ const b=$('rail').children[cur];if(b)b.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function icon(n,x,y,r,s){
+ const st='stroke="var(--ink)" stroke-width="2"',f='fill="var(--bg)"';
+ const lbl=n==='r1'&&s.fw?'pfSense':N[n].l;
+ let g='';
+ switch(N[n].t){
+  case'pc':case'hk':{const c=N[n].t==='hk'?'var(--red)':'var(--ink)';g=`<rect x="${x-r*.8}" y="${y-r*.65}" width="${r*1.6}" height="${r*1.05}" rx="4" ${f} stroke="${c}" stroke-width="2"/><rect x="${x-r*.62}" y="${y-r*.5}" width="${r*1.24}" height="${r*.72}" rx="2" fill="${c}" opacity=".18"/><path d="M${x} ${y+r*.4}v${r*.25}M${x-r*.4} ${y+r*.68}h${r*.8}" stroke="${c}" stroke-width="2.4"/>`;break}
+  case'sw':g=`<rect x="${x-r}" y="${y-r*.38}" width="${r*2}" height="${r*.76}" rx="6" ${f} ${st}/><path d="M${x-r*.6} ${y-r*.1}h${r*1.1}m-${r*.25} -${r*.15}l${r*.25} ${r*.15}l-${r*.25} ${r*.15}M${x+r*.6} ${y+r*.16}h-${r*1.1}m${r*.25} -${r*.15}l-${r*.25} ${r*.15}l${r*.25} ${r*.15}" fill="none" ${st}/>`;break
+  case'rt':g=s.fw?`<rect x="${x-r*.9}" y="${y-r*.7}" width="${r*1.8}" height="${r*1.4}" rx="5" fill="var(--red)"/><path d="M${x-r*.9} ${y-r*.23}h${r*1.8}M${x-r*.9} ${y+r*.23}h${r*1.8}M${x-r*.3} ${y-r*.7}v${r*.47}M${x+r*.3} ${y-r*.23}v${r*.46}M${x-r*.3} ${y+r*.23}v${r*.47}" stroke="#fff" stroke-width="2"/>`:`<ellipse cx="${x}" cy="${y}" rx="${r*.95}" ry="${r*.62}" ${f} ${st}/><path d="M${x-r*.5} ${y}h${r}M${x} ${y-r*.35}v${r*.7}" ${st}/>`;break
+  case'sv':g=`<rect x="${x-r*.5}" y="${y-r*.85}" width="${r}" height="${r*1.7}" rx="4" ${f} ${st}/>${[0,1,2].map(k=>`<path d="M${x-r*.32} ${y-r*.5+k*r*.42}h${r*.64}" ${st}/>`).join('')}`;break
+  case'ids':g=`<rect x="${x-r*.85}" y="${y-r*.5}" width="${r*1.7}" height="${r}" rx="6" ${f} ${st}/><ellipse cx="${x}" cy="${y}" rx="${r*.5}" ry="${r*.28}" fill="none" ${st}/><circle cx="${x}" cy="${y}" r="${r*.14}" fill="var(--ink)"/>`;break
+  case'net':g=`<path d="M${x-r} ${y+r*.4}a${r*.42} ${r*.42} 0 0 1 ${r*.2}-${r*.78}a${r*.55} ${r*.55} 0 0 1 ${r*1.0}-${r*.18}a${r*.42} ${r*.42} 0 0 1 ${r*.62} ${r*.5}a${r*.3} ${r*.3} 0 0 1 ${r*.18} ${r*.46}z" ${f} ${st}/>`;break
+ }
+ const ly=N[n].t==='ids'||y/svg.clientHeight>.75?y-r-8:y+r+16;
+ return `<g id="n-${n}" class="nd">${g}<text x="${x}" y="${ly}" text-anchor="middle">${esc(lbl)}</text></g>`;
+}
+function P(n){const W=svg.clientWidth,H=svg.clientHeight,pad=Math.min(56,W*.08);return[pad+N[n].x*(W-2*pad),pad*.6+N[n].y*(H-pad*1.2)]}
+function draw(){
+ const s=S[cur],W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+ const r=Math.max(18,Math.min(30,W/30));
+ let h='';
+ if(s.z){
+  const zx=(a,b)=>[a*W,b*W];
+  const Z=[['INSIDE',0,.36,0,1,'var(--z1)'],['DMZ',.42,.73,0,.36,'var(--z2)'],['OUTSIDE',.74,1,0,1,'var(--z3)']];
+  h+=Z.map(z=>`<rect x="${z[1]*W+3}" y="${z[3]*H+3}" width="${(z[2]-z[1])*W-6}" height="${(z[4]-z[3])*H-6}" rx="12" fill="${z[5]}"/><text x="${z[1]*W+14}" y="${z[3]*H+24}" style="font-weight:700">${z[0]}</text>`).join('');
+ }
+ if(s.vl){[['pc1','VLAN 10'],['pc2','VLAN 10'],['pc3','VLAN 20']].forEach(([n,t])=>{const[x,y]=P(n);h+=`<rect x="${x-r*1.4}" y="${y-r*1.25}" width="${r*2.8}" height="${r*2.6}" rx="10" fill="${t==='VLAN 20'?'var(--z2)':'var(--z1)'}"/><text x="${x+r*1.6}" y="${y+4}">${t}</text>`})}
+ h+=s.L.map(([a,b,k])=>{const[x1,y1]=P(a),[x2,y2]=P(b);const d=k==='span'?'stroke-dasharray="3 5"':k==='vpn'?'stroke-dasharray="10 4"':'';const c=k==='vpn'?'var(--red)':'var(--line)';const w=k==='trunk'?6:2.5;
+  let t='';if(k){const lb={trunk:'trunk',span:'SPAN',vpn:'IPsec'}[k];t=`<text x="${(x1+x2)/2+8}" y="${(y1+y2)/2-8}">${lb}</text>`}
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${d}/>${t}`}).join('');
+ h+=s.n.map(n=>{const[x,y]=P(n);return icon(n,x,y,r,s)}).join('');
+ if(s.acl&&!s.fw){const[x,y]=P('r1');h+=`<text x="${x}" y="${y-r-10}" text-anchor="middle" style="fill:var(--red);font-weight:700">ACL</text>`}
+ h+=`<g id="pk"></g>`;
+ svg.innerHTML=h;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+function run2d(t){
+ if(anim)cancelAnimationFrame(anim);
+ draw();
+ const pts=t.p.map(P),pk=svg.querySelector('#pk'),res=$('res');
+ const seg=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);tot+=d}
+ const blocked=t.r==='no',red=blocked||t.r==='alert';
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,dur=reduce?1:Math.max(900,tot*3.2),t0=performance.now();
+ res.innerHTML='Đang gửi…';
+ const step=now=>{
+  let k=Math.min(1,(now-t0)/dur),dist=k*tot,i=0;while(i<seg.length-1&&dist>seg[i]){dist-=seg[i];i++}
+  const f=seg[i]?Math.min(1,dist/seg[i]):1,a=pts[i],b=pts[i+1]||a,x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f;
+  pk.innerHTML=`<circle cx="${x}" cy="${y}" r="9" fill="var(--ink)" stroke="var(--panel)" stroke-width="3"/>`;
+  if(k<1){anim=requestAnimationFrame(step);return}
+  const[ex,ey]=pts[pts.length-1];
+  if(blocked)pk.innerHTML=`<circle cx="${ex}" cy="${ey}" r="22" fill="none" stroke="var(--red)" stroke-width="4"/><path d="M${ex-12} ${ey-12}l24 24M${ex+12} ${ey-12}l-24 24" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/>`;
+  else if(t.r==='alert'){const[ix,iy]=S[cur].n.includes('ids')&&t.p.includes('r1')?P('ids'):[ex,ey];pk.innerHTML=`<circle cx="${ex}" cy="${ey}" r="9" fill="var(--ink)"/><circle cx="${ix}" cy="${iy}" r="30" fill="none" stroke="var(--red)" stroke-width="4"/>`}
+  else pk.innerHTML=`<circle cx="${ex}" cy="${ey}" r="9" fill="var(--ink)"/><circle cx="${ex}" cy="${ey}" r="20" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+  verdict(t);
+ };
+ anim=requestAnimationFrame(step);
+}
+function verdict(t){
+ const tag=t.r==='no'?'<b class="no">Bị chặn.</b>':t.r==='alert'?'<b class="no">Cảnh báo.</b>':t.r==='no-guard'?'<b class="no">Lọt vào.</b>':'<b class="ok">Đi được.</b>';
+ $('res').innerHTML=`${tag} ${t.m}`;
+}
+
+/* ---------- 3D ---------- */
+const cv=$('cv'),lab=$('lab');
+const has3D=(()=>{try{return !!window.THREE&&!!document.createElement('canvas').getContext('webgl')}catch(e){return false}})();
+let mode=has3D?'3d':'2d',G=null;
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function col(v){
+ const d=document.createElement('i');d.style.color=`var(${v})`;document.body.appendChild(d);
+ const c=getComputedStyle(d).color;d.remove();const m=c.match(/[\d.]+/g)||[0,0,0];
+ return c.startsWith('color(')?new THREE.Color(+m[0],+m[1],+m[2]):new THREE.Color(m[0]/255,m[1]/255,m[2]/255);
+}
+const W3=(x,y)=>[(x-.5)*22,(y-.5)*13];
+const defView=()=>G&&G.narrow?{th:-Math.PI/2,ph:.6,rad:27}:{th:-.32,ph:.92,rad:27};
+function init3D(){
+ const T=THREE,R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+ R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.1,200);
+ sc.add(new T.HemisphereLight(0xffffff,0x5a6670,.8));
+ const sun=new T.DirectionalLight(0xffffff,.7);sun.position.set(-9,18,11);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+ Object.assign(sun.shadow.camera,{left:-15,right:15,top:11,bottom:-11,near:1,far:60});sc.add(sun);
+ const world=new T.Group();sc.add(world);
+ G={T,R,sc,cam,world,th:-.32,ph:.92,rad:27,narrow:cv.clientWidth&&cv.clientWidth<cv.clientHeight,dirty:true,prev:new Set(),grow:[],labels:[],mesh:{},anim:null,fx:[]};
+ let drag=null;
+ cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,t:e.pointerType}});
+ addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;G.th-=dx*.008;if(drag.t==='mouse')G.ph=Math.min(1.3,Math.max(.3,G.ph-dy*.006));G.dirty=true});
+ addEventListener('pointerup',()=>drag=null);addEventListener('pointercancel',()=>drag=null);
+ requestAnimationFrame(loop);
+}
+function build3D(){
+ if(!G)return;
+ const{T,world}=G,s=S[cur];
+ while(world.children.length){const o=world.children.pop();o.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material)m.material.dispose()})}
+ lab.innerHTML='';G.labels=[];G.mesh={};G.grow=[];G.anim=null;G.fx=[];
+ const C={ink:col('--ink'),bg:col('--bg'),panel:col('--panel'),p2:col('--panel2'),line:col('--line'),red:new T.Color('#e8251a'),z1:col('--z1'),z2:col('--z2'),z3:col('--z3')};G.C=C;
+ const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.08},o||{}));
+ const box=(w,h,d,m,x,y,z,par)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;(par||world).add(b);return b};
+ const label=(txt,obj,dy,cls)=>{const d=document.createElement('span');d.className='lb'+(cls?' '+cls:'');d.textContent=txt;lab.appendChild(d);G.labels.push({d,obj,dy})};
+ const anchor=(x,y,z)=>{const a=new T.Object3D();a.position.set(x,y,z);world.add(a);return a};
+ box(24,.4,15,M(C.panel),0,-.2,0).castShadow=false;
+ if(s.z)[['INSIDE',0,.36,0,1,C.z1],['DMZ',.42,.73,0,.36,C.z2],['OUTSIDE',.74,1,0,1,C.z3]].forEach(z=>{
+  const[x1,z1]=W3(z[1],z[3]),[x2,z2]=W3(z[2],z[4]);box(x2-x1-.3,.1,z2-z1-.3,M(z[5]),(x1+x2)/2,.05,(z1+z2)/2).castShadow=false;
+  label(z[0],z[0]==='DMZ'?anchor(x1+1.1,.2,z1+.8):anchor(x1+1.6,.2,z2-.6),0,'zn')});
+ if(s.vl)[['pc1','VLAN 10',C.z1],['pc2','VLAN 10',C.z1],['pc3','VLAN 20',C.z2]].forEach(([n,t,c])=>{
+  const[x,z]=W3(N[n].x,N[n].y),d=new T.Mesh(new T.CylinderGeometry(1.5,1.5,.1,40),M(c));d.position.set(x,.05,z);d.receiveShadow=true;world.add(d);label(t,anchor(x+2.6,.2,z),0)});
+ const P3=n=>{const[x,z]=W3(N[n].x,N[n].y);return new T.Vector3(x,.4,z)};
+ const tube=(p,q,r,m,dash)=>{const d=q.clone().sub(p),L=d.length(),dir=d.clone().normalize(),sg=dash||[L,0];let a=0;
+  while(a<L-1e-3){const l=Math.min(sg[0],L-a),c=new T.Mesh(new T.CylinderGeometry(r,r,l,10),m);c.position.copy(p).addScaledVector(dir,a+l/2);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir);c.castShadow=true;world.add(c);a+=sg[0]+sg[1]}};
+ s.L.forEach(([a,b,k])=>{const p=P3(a),q=P3(b);
+  tube(p,q,k==='trunk'?.16:.08,M(k==='vpn'?C.red:C.line),k==='span'?[.3,.3]:k==='vpn'?[.8,.3]:null);
+  if(k)label({trunk:'trunk',span:'SPAN',vpn:'IPsec'}[k],anchor((p.x+q.x)/2,.6,(p.z+q.z)/2),.2)});
+ const H={pc:1.9,hk:1.9,sw:.9,rt:1.1,fw:1.8,sv:2.8,ids:1.3,net:2.3};
+ s.n.forEach(n=>{
+  const g=new T.Group(),t=N[n].t,[x,z]=W3(N[n].x,N[n].y);let ty=t;
+  if(t==='pc'||t==='hk'){const c=t==='hk'?C.red:C.ink,body=M(c);box(1.6,1.05,.14,body,0,1.2,0,g);box(1.38,.82,.03,M(C.p2,{emissive:t==='hk'?C.red:C.p2,emissiveIntensity:t==='hk'?.35:.2}),0,1.2,.085,g);box(.14,.5,.14,body,0,.45,0,g);box(.9,.1,.55,body,0,.2,0,g)}
+  else if(t==='sw'){box(2.6,.5,1.2,M(C.ink),0,.35,0,g);for(let i=0;i<6;i++)box(.24,.16,.04,M(C.bg),-.9+i*.36,.38,.61,g)}
+  else if(t==='rt'&&s.fw){ty='fw';box(2.1,1.5,1.2,M(C.red),0,.85,0,g);const w=M(C.bg);[.6,1.1].forEach(y=>box(2.12,.05,1.22,w,0,y,0,g));[[-.4,.35],[.4,.85],[-.4,1.35]].forEach(([xx,yy])=>box(.05,.48,1.22,w,xx,yy,0,g))}
+  else if(t==='rt'){const c=new T.Mesh(new T.CylinderGeometry(1,1,.75,40),M(C.ink));c.position.y=.5;c.castShadow=true;g.add(c);const w=M(C.bg);box(1.2,.06,.14,w,0,.9,0,g);box(.14,.06,1.2,w,0,.9,0,g)}
+  else if(t==='sv'){box(1.2,2.5,1.2,M(C.ink),0,1.35,0,g);for(let i=0;i<4;i++)box(.9,.08,.04,M(C.bg),0,.6+i*.5,.61,g)}
+  else if(t==='ids'){box(1.8,.95,1.1,M(C.ink),0,.6,0,g);const e=new T.Mesh(new T.SphereGeometry(.28,24,16),M(C.red,{emissive:C.red,emissiveIntensity:.4}));e.position.set(0,.65,.55);g.add(e)}
+  else if(t==='net'){const m=M(C.bg);[[0,1.1,0,1],[-.9,.8,.1,.75],[.95,.85,0,.8],[.35,1.6,-.1,.72],[-.4,1.5,.1,.6]].forEach(([a,b,c,r])=>{const sp=new T.Mesh(new T.SphereGeometry(r,28,18),m);sp.position.set(a,b,c);sp.castShadow=true;g.add(sp)})}
+  g.position.set(x,.1,z);if(G.narrow)g.rotation.y=-Math.PI/2;world.add(g);G.mesh[n]=g;
+  label(n==='r1'&&s.fw?'pfSense':N[n].l,g,H[ty]+.35,t==='hk'?'red':'');
+  if(G.prev.size&&!G.prev.has(n)&&!RM){g.scale.setScalar(.01);g.userData.t0=performance.now();G.grow.push(g)}
+ });
+ if(s.acl&&!s.fw)label('ACL',G.mesh.r1,1.9,'red');
+ G.prev=new Set(s.n);G.P3=P3;G.dirty=true;
+}
+function run3d(t){
+ const{T,world,C}=G;G.fx.forEach(o=>world.remove(o));G.fx=[];
+ const pts=t.p.map(n=>G.P3(n).setY(.95)),seg=[];let tot=0;
+ for(let i=1;i<pts.length;i++){const d=pts[i].distanceTo(pts[i-1]);seg.push(d);tot+=d}
+ const pk=new T.Mesh(new T.SphereGeometry(.34,24,16),new T.MeshStandardMaterial({color:C.ink,emissive:C.ink,emissiveIntensity:.25}));pk.castShadow=true;world.add(pk);G.fx.push(pk);
+ G.anim={t,pts,seg,tot,pk,t0:performance.now(),dur:RM?1:Math.max(1100,tot*130)};
+ $('res').textContent='Đang gửi…';
+}
+function fx3d(t,end){
+ const{T,world,C}=G;
+ const ring=(c,p)=>{const r=new T.Mesh(new T.TorusGeometry(1,.09,10,48),new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.3}));r.rotation.x=Math.PI/2;r.position.copy(p).setY(.3);world.add(r);G.fx.push(r);return r};
+ if(t.r==='no'){ring(C.red,end);const m=new T.MeshStandardMaterial({color:C.red,emissive:C.red,emissiveIntensity:.3});[1,-1].forEach(k=>{const b=new T.Mesh(new T.BoxGeometry(1.5,.16,.16),m);b.position.copy(end).setY(2.4);b.rotation.z=k*Math.PI/4;world.add(b);G.fx.push(b)})}
+ else if(t.r==='alert'){const at=S[cur].n.includes('ids')&&t.p.includes('r1')?G.P3('ids'):end;const r=ring(C.red,at);r.userData.pulse=performance.now()}
+ else ring(t.r==='no-guard'?C.red:C.ink,end);
+}
+function loop(now){
+ requestAnimationFrame(loop);
+ if(mode!=='3d'||!G)return;
+ let act=false;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+ if(w!==G.w||h!==G.h){G.w=w;G.h=h;G.R.setSize(w,h,false);G.cam.aspect=w/h;G.cam.updateProjectionMatrix();G.dirty=true;const nr=w<h;if(nr!==G.narrow){G.narrow=nr;Object.assign(G,defView());const pv=G.prev;build3D();G.prev=pv}}
+ G.grow=G.grow.filter(o=>{const k=Math.min(1,(now-o.userData.t0)/600),e=1-(1-k)**3;o.scale.setScalar(Math.max(.01,e*(1+.12*Math.sin(k*Math.PI))));act=true;return k<1});
+ const A=G.anim;
+ if(A){let k=Math.min(1,(now-A.t0)/A.dur),dist=k*A.tot,i=0;while(i<A.seg.length-1&&dist>A.seg[i]){dist-=A.seg[i];i++}
+  const f=A.seg[i]?Math.min(1,dist/A.seg[i]):1,a=A.pts[i],b=A.pts[i+1]||a;A.pk.position.lerpVectors(a,b,f);A.pk.position.y=.95+Math.sin(f*Math.PI)*.7;act=true;
+  if(k>=1){G.anim=null;fx3d(A.t,A.pts[A.pts.length-1]);verdict(A.t)}}
+ G.fx.forEach(o=>{if(o.userData.pulse){const k=(now-o.userData.pulse)/1600;if(k<1){o.scale.setScalar(1+.5*Math.sin(k*Math.PI*3)**2);act=true}else{o.scale.setScalar(1);delete o.userData.pulse}}});
+ if(!G.dirty&&!act)return;G.dirty=false;
+ const asp=w/h,r=G.rad*(G.narrow?Math.max(1,.95/asp):Math.max(1,1.55/asp)),c=G.cam;
+ c.position.set(r*Math.sin(G.ph)*Math.sin(G.th),r*Math.cos(G.ph),r*Math.sin(G.ph)*Math.cos(G.th));c.lookAt(0,0,.6);
+ G.R.render(G.sc,c);
+ const v=new G.T.Vector3();
+ G.labels.forEach(L=>{L.obj.getWorldPosition(v);v.y+=L.dy*(L.obj.scale?L.obj.scale.y:1);v.project(c);
+  if(v.z>1){L.d.style.display='none';return}L.d.style.display='';
+  L.d.style.transform=`translate(${((v.x+1)/2*w).toFixed(1)}px,${((1-v.y)/2*h).toFixed(1)}px) translate(-50%,-100%)`});
+}
+function setMode(m){
+ mode=m;const is3=m==='3d';
+ cv.hidden=!is3;lab.hidden=!is3;svg.style.display=is3?'none':'';
+ $('mode').textContent=is3?'2D':'3D';$('mode').setAttribute('aria-label',is3?'Chuyển sang sơ đồ 2D':'Chuyển sang sơ đồ 3D');
+ ['zin','zout','rst'].forEach(id=>$(id).hidden=!is3);
+ if(is3){build3D();G.dirty=true}else draw();
+}
+function run(t){if(mode==='3d'&&G)run3d(t);else run2d(t)}
+function caesar(txt,k){return txt.toUpperCase().replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+k)%26+65))}
+function render(){
+ const s=S[cur];
+ rail();if(mode==='3d')build3D();else draw();
+ $('tests').innerHTML=s.T.map((t,i)=>`<button type="button" data-t="${i}">▶ ${esc(t.l)}</button>`).join('');
+ $('res').textContent=mode==='3d'?'Kéo ngang sơ đồ để xoay. Bấm một nút để thả gói tin chạy.':'Bấm một nút để thả gói tin chạy trên sơ đồ.';
+ side.innerHTML=`<h2>${cur+1}. ${s.k}</h2><p class="lead">${s.lead}</p><h3>Nhớ nhanh</h3><ul>${s.notes.map(n=>`<li>${n}</li>`).join('')}</ul>
+ ${s.caesar?`<h3>Thử Caesar</h3><div class="caesar"><label for="ct">Chữ gốc</label><input id="ct" type="text" value="HELLO"><label for="ck">Khóa k = <span id="kv">3</span></label><input id="ck" type="range" min="1" max="25" value="3"><output id="co">KHOOR</output></div>`:''}
+ <h3>Lệnh / cấu hình <button class="btn cpy" type="button" id="cp">Sao chép</button></h3><pre><code>${esc(s.cmd)}</code></pre>
+ <div class="nav2"><button class="btn" type="button" id="pv" ${cur?'':'disabled'}>← Bước trước</button><button class="btn" type="button" id="nx" ${cur<S.length-1?'':'disabled'}>Bước tiếp →</button></div>`;
+ $('qt').textContent=`Tự kiểm tra: ${s.k}`;
+ $('qs').innerHTML=s.Q.map((q,i)=>`<div class="q" data-q="${i}"><p>${esc(q.q)}</p>${q.o.map((o,j)=>`<button type="button" data-o="${j}">${esc(o)}</button>`).join('')}<div class="why" hidden></div></div>`).join('');
+ const d=$('done');d.classList.toggle('on',done.has(cur));d.textContent=done.has(cur)?'✓ Đã nhớ bước này':'Đánh dấu bước này: đã nhớ';
+ if(s.caesar){const u=()=>{const k=+$('ck').value;$('kv').textContent=k;$('co').textContent=caesar($('ct').value,k)};$('ct').oninput=u;$('ck').oninput=u}
+ if(location.hash!=='#buoc-'+(cur+1))history.replaceState(null,'','#buoc-'+(cur+1));
+}
+function go(i){if(i<0||i>=S.length)return;cur=i;render()}
+$('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('tests').addEventListener('click',e=>{const b=e.target.closest('button');if(b)run(S[cur].T[+b.dataset.t])});
+side.addEventListener('click',e=>{
+ const id=e.target.id;
+ if(id==='pv')go(cur-1);if(id==='nx'){go(cur+1);scrollTo({top:0,behavior:'smooth'})}
+ if(id==='cp'){navigator.clipboard?.writeText(S[cur].cmd).then(()=>{e.target.textContent='Đã chép'},()=>{e.target.textContent='Không chép được'})}
+});
+$('qs').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-o]');if(!b)return;
+ const box=b.closest('.q'),q=S[cur].Q[+box.dataset.q],j=+b.dataset.o;
+ box.querySelectorAll('button').forEach(x=>{x.classList.remove('right','wrong')});
+ b.classList.add(j===q.a?'right':'wrong');box.querySelectorAll('button')[q.a].classList.add('right');
+ const w=box.querySelector('.why');w.hidden=false;w.textContent=(j===q.a?'Đúng. ':'Chưa đúng. ')+q.w;
+});
+$('done').addEventListener('click',()=>{done.has(cur)?done.delete(cur):done.add(cur);save();render()});
+document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const fromHash=()=>{const m=location.hash.match(/^#buoc-(\d+)$/);if(m)go(+m[1]-1)};
+addEventListener('hashchange',fromHash);
+const m0=location.hash.match(/^#buoc-(\d+)$/);cur=m0?Math.min(S.length-1,Math.max(0,+m0[1]-1)):0;
+$('mode').addEventListener('click',()=>{if(!G)return;setMode(mode==='3d'?'2d':'3d');$('res').textContent=mode==='3d'?'Kéo ngang sơ đồ để xoay.':'Đang ở sơ đồ 2D.'});
+$('zin').addEventListener('click',()=>{G.rad=Math.max(15,G.rad-3);G.dirty=true});
+$('zout').addEventListener('click',()=>{G.rad=Math.min(42,G.rad+3);G.dirty=true});
+$('rst').addEventListener('click',()=>{Object.assign(G,defView(),{dirty:true})});
+const retheme=()=>{if(mode==='3d'&&G){G.prev=new Set();build3D()}else draw()};
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',retheme);
+if(has3D){try{init3D()}catch(e){mode='2d';G=null}}
+if(!G){mode='2d';$('mode').hidden=true}
+setMode(mode);
+render();
+}
+</script>
+</body>
+</html>
