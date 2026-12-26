@@ -6,7 +6,7 @@ Repo lưu trữ môn An toàn mạng (NEC355) của Trần Văn Việt Anh. Đâ
 
 - `labs/NN-ten/`: mỗi chương một thư mục, gồm `README.md`, `hinh/`, `cau-hinh/`, `gns3/`.
 - `kien-thuc/`: lý thuyết tóm tắt. `docs/index.html`: trang ôn tập, một file.
-- `docs/hinh/`: ảnh của README, do `docs/hinh/nguon/tao-hinh.mjs` tạo ra.
+- `docs/hinh/`: ảnh của README, ảnh tĩnh do `docs/hinh/nguon/tao-hinh.mjs` tạo, hai ảnh động do `tao-dong.mjs` tạo.
 
 ## Quy tắc
 

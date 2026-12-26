@@ -1,4 +1,5 @@
-// Tạo toàn bộ ảnh của README (bìa, thẻ chương, bìa từng chương, ảnh chia sẻ).
+// Tạo ảnh tĩnh của README (thẻ chương, bìa từng chương, chân trang, ảnh chia sẻ).
+// Hai ảnh động do tao-dong.mjs tạo.
 // Sửa chữ trong file này rồi chạy lại, đừng sửa thẳng file ảnh.
 //   npm i --no-save playwright && npx playwright install chromium
 //   node docs/hinh/nguon/tao-hinh.mjs
@@ -9,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const DAY = path.dirname(fileURLToPath(import.meta.url));
 const RA = path.join(DAY, '..');
+const GOC = path.join(DAY, '..', '..', '..');
 
 const XANH_DAM = '#14352c', GIAY = '#eaf4ee';
 const LUC = '#0b5d4a', DO = '#b3261e', LAM = '#1d3f94', TIM = '#6a2c70';
@@ -69,14 +71,29 @@ ${datDau(484, 226, 204, 4, dau('hex', LAM, 'OUTSIDE', 'G1/0 IN', 'SECURITY-GW'))
 <div style="position:absolute;left:0;right:0;bottom:0;background:#fff;padding:13px 34px 15px;font-family:'Share Tech Mono',monospace;font-size:27px;line-height:1.35;white-space:nowrap;overflow:hidden">${m('P<NTUTRAN<VAN<VIET<ANH<<AN<TOAN<MANG', 59)}<br>${m('NEC355<<192168122033<<172016001200<<TCP80<<TTL64', 59)}</div>
 </div></div>`;
 
-const the = (rong, svg, xoay, ten, moTa, mau, cx) => `<div style="position:relative;width:${rong}px;height:150px;background:${GIAY};border-radius:12px;overflow:hidden">
-<svg width="${rong}" height="150" style="position:absolute;inset:0">${nen(cx, 75, mau)}</svg>
-<div style="position:relative;height:150px;display:flex;align-items:center;gap:18px;padding:0 18px 0 16px"><div style="width:162px;flex:none;transform:rotate(${xoay}deg)">${svg}</div>
-<div style="display:flex;flex-direction:column;gap:5px"><span style="font-size:27px;font-weight:700;line-height:1.1">${ten}</span><span style="font-size:20px;font-weight:500;line-height:1.2;color:#33483f">${moTa}</span></div></div></div>`;
+const ANH = [];
 
-const ANH = [['bia', 1000, 560, BIA]];
-CHUONG.forEach(([k, mau, g, d, x, ten, mt], i) => ANH.push([`chuong-${i + 1}`, 420, 150,
-  the(420, dau(k, mau, `CHƯƠNG ${i + 1}`, g, d), x, ten, mt, i % 2 ? '#f3dccb' : '#c9e5da', 97)]));
+// Hai chương nổi bật (3 và 5): thẻ lớn có ảnh chụp thật
+const anhLab = (f) => `data:image/png;base64,${fs.readFileSync(path.join(GOC, 'labs', f)).toString('base64')}`;
+const LON = { 2: ['03-dmz-pfsense/hinh/3.2-topology.png', 'contain'], 4: ['05-mat-ma/hinh/3-verification-failure.png', 'contain'] };
+CHUONG.forEach(([k, mau, g, d, x, ten, mt], i) => {
+  const con = dau(k, mau, `CHƯƠNG ${i + 1}`, g, d);
+  if (LON[i]) {
+    const [f, kieu] = LON[i], toi = i === 4 ? '#232630' : '#fff';
+    ANH.push([`chuong-${i + 1}`, 500, 440, `<div style="position:relative;width:500px;height:440px;background:${GIAY};border-radius:14px;border:3px solid ${mau};overflow:hidden">
+<svg width="500" height="440" style="position:absolute;inset:0">${nen(400, 350, i % 4 ? '#c9e5da' : '#f3dccb')}</svg>
+<div style="position:absolute;left:16px;top:16px;width:462px;height:262px;background:${toi};border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="${anhLab(f)}" style="width:100%;height:100%;object-fit:${kieu}"></div>
+<div style="position:absolute;right:14px;top:290px;width:170px;transform:rotate(${x * 2}deg);filter:drop-shadow(0 0 6px ${GIAY}) drop-shadow(0 0 6px ${GIAY})">${con}</div>
+<div style="position:absolute;left:22px;bottom:22px;display:flex;flex-direction:column;gap:4px;max-width:300px"><span style="font-size:42px;font-weight:800;line-height:1.05">${ten}</span><span style="font-size:23px;font-weight:500;line-height:1.2;color:#33483f">${mt}</span></div></div>`]);
+  } else {
+    ANH.push([`chuong-${i + 1}`, 280, 250, `<div style="width:280px;height:250px;background:${GIAY};border-radius:12px;display:flex;flex-direction:column;align-items:center;padding:10px 8px;text-align:center">
+<div style="width:190px;transform:rotate(${x}deg)">${con}</div><span style="font-size:24px;font-weight:700;line-height:1.1;margin-top:10px">${ten}</span><span style="font-size:18px;font-weight:500;line-height:1.15;color:#33483f;margin-top:4px">${mt}</span></div>`]);
+  }
+});
+
+// Chân trang hộ chiếu
+ANH.push(['chan-trang', 1000, 130, `<div style="width:1000px;height:130px;background:${XANH_DAM};border-radius:14px;padding:12px"><div style="position:relative;height:106px;background:#fff;border-radius:8px;overflow:hidden;font-family:'Share Tech Mono',monospace;font-size:27px;line-height:1.4;padding:16px 26px;white-space:nowrap">${m('P<NTUTRAN<VAN<VIET<ANH<<63CNTT<<NHA<TRANG', 50)}<br>${m('NEC355<<8CHUONG<<HET<HANH<TRINH', 50)}
+${datDau(800, -2, 140, -10, dau('oval', LUC, 'HẾT', 'CỬA', 'NEC355'))}</div></div>`]);
 ANH.push(['chia-se', 1280, 640, `<div style="width:1280px;height:640px;background:${XANH_DAM};display:flex;align-items:center;justify-content:center"><div style="zoom:1.13">${BIA}</div></div>`]);
 
 // Bìa đầu mỗi chương: gói tin lấy từ ảnh chụp của chính chương đó
