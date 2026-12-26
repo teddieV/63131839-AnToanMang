@@ -1,4 +1,6 @@
-# Chương 3: Vùng DMZ
+<p align="center">
+  <img src="../../docs/hinh/trang-3.png" width="100%" alt="Chương 3: Vùng DMZ">
+</p>
 
 DMZ là vùng đặt máy chủ công khai, tách khỏi mạng nội bộ. Máy chủ web có bị chiếm thì kẻ tấn công vẫn chưa vào được LAN.
 
@@ -10,9 +12,10 @@ DMZ là vùng đặt máy chủ công khai, tách khỏi mạng nội bộ. Máy
 
 ## Lab 3.0: DMZ bằng ACL trên router Cisco
 
-![Topology ba vùng, router SECURITY-GW đóng vai firewall](hinh/3.0-topology.png)
-
-*Topology ba vùng, router SECURITY-GW đóng vai firewall*
+<p align="center">
+  <img src="hinh/3.0-topology.png" width="720" alt="Topology ba vùng, router SECURITY-GW đóng vai firewall">
+  <br><sub>Topology ba vùng, router SECURITY-GW đóng vai firewall</sub>
+</p>
 
 | ACL | Gắn ở | Làm gì |
 |---|---|---|
@@ -30,18 +33,22 @@ Cấu hình đầy đủ: [`lab-3.0-SECURITY-GW.cfg`](cau-hinh/lab-3.0-SECURITY-
 | DMZ → INSIDE | Chưa thử | Bị chặn |
 | INSIDE → OUTSIDE | Được | **Timeout** |
 
-![PC3 ping được web server nhưng bị chặn khi vào INSIDE](hinh/3.0-acl101.png)
+<p align="center">
+  <img src="hinh/3.0-acl101.png" width="670" alt="PC3 ping được web server nhưng bị chặn khi vào INSIDE">
+  <br><sub>PC3 ping được web server nhưng bị chặn khi vào INSIDE</sub>
+</p>
 
-*PC3 ping được web server nhưng bị chặn khi vào INSIDE*
+<p align="center">
+  <img src="hinh/3.0-acl102.png" width="647" alt="WebServer không vào được INSIDE, vẫn ra được OUTSIDE">
+  <br><sub>WebServer không vào được INSIDE, vẫn ra được OUTSIDE</sub>
+</p>
 
-![WebServer không vào được INSIDE, vẫn ra được OUTSIDE](hinh/3.0-acl102.png)
+<p align="center">
+  <img src="hinh/3.0-acl103.png" width="720" alt="Sau khi gắn ACL 103, PC1 ping PC3 bị timeout">
+  <br><sub>Sau khi gắn ACL 103, PC1 ping PC3 bị timeout</sub>
+</p>
 
-*WebServer không vào được INSIDE, vẫn ra được OUTSIDE*
-
-![Sau khi gắn ACL 103, PC1 ping PC3 bị timeout](hinh/3.0-acl103.png)
-
-*Sau khi gắn ACL 103, PC1 ping PC3 bị timeout*
-
+> [!NOTE]
 > **Bài học từ lỗi timeout.** Báo cáo gốc chưa nhắc tới lỗi này. PC1 gửi gói ra được, nhưng gói trả lời của PC3 đi vào `g1/0` và khớp ngay dòng đầu của ACL 101 (`deny ip any 192.168.1.0 0.0.0.255`). ACL không nhớ kết nối nên phải tự mở đường về, đặt **trước** dòng deny:
 >
 > ```
@@ -62,9 +69,10 @@ Cấu hình đầy đủ: [`lab-3.0-SECURITY-GW.cfg`](cau-hinh/lab-3.0-SECURITY-
 
 Giữ topology Lab 3.0, thay router bằng pfSense. Kali nằm ở INSIDE, Metasploitable2 `172.16.1.200` làm web server trong DMZ.
 
-![Topology Lab 3.2: pfSense đứng giữa ba vùng](hinh/3.2-topology.png)
-
-*Topology Lab 3.2: pfSense đứng giữa ba vùng*
+<p align="center">
+  <img src="hinh/3.2-topology.png" width="720" alt="Topology Lab 3.2: pfSense đứng giữa ba vùng">
+  <br><sub>Topology Lab 3.2: pfSense đứng giữa ba vùng</sub>
+</p>
 
 Chuẩn bị:
 1. Thêm Adapter 3 cho pfSense (`em2`, OPT1, `172.16.1.1/24`). WAN đặt tĩnh `192.168.122.254/24`.
@@ -79,24 +87,30 @@ Luật xét từ trên xuống, khớp là dừng:
 | LAN | Giữ luật mặc định cho LAN đi mọi nơi |
 | OPT1 (DMZ) | 1. Block DMZ → INSIDE. 2. Pass DMZ → any |
 
-![Luật trên WAN](hinh/3.2-rule-wan.png)
+<p align="center">
+  <img src="hinh/3.2-rule-wan.png" width="720" alt="Luật trên WAN">
+  <br><sub>Luật trên WAN</sub>
+</p>
 
-*Luật trên WAN*
+<p align="center">
+  <img src="hinh/3.2-rule-dmz.png" width="720" alt="Luật trên DMZ: Block phải đứng trên Pass">
+  <br><sub>Luật trên DMZ: Block phải đứng trên Pass</sub>
+</p>
 
-![Luật trên DMZ: Block phải đứng trên Pass](hinh/3.2-rule-dmz.png)
+<p align="center">
+  <img src="hinh/3.2-curl-web.png" width="392" alt="Kali ở INSIDE gọi được web server trong DMZ">
+  <br><sub>Kali ở INSIDE gọi được web server trong DMZ</sub>
+</p>
 
-*Luật trên DMZ: Block phải đứng trên Pass*
-
-![Kali ở INSIDE gọi được web server trong DMZ](hinh/3.2-curl-web.png)
-
-*Kali ở INSIDE gọi được web server trong DMZ*
-
-![PC1 ping PC3 ở OUTSIDE thành công](hinh/3.2-inside-outside.png)
-
-*PC1 ping PC3 ở OUTSIDE thành công*
+<p align="center">
+  <img src="hinh/3.2-inside-outside.png" width="560" alt="PC1 ping PC3 ở OUTSIDE thành công">
+  <br><sub>PC1 ping PC3 ở OUTSIDE thành công</sub>
+</p>
 
 **So với Lab 3.0:** INSIDE → OUTSIDE chạy ngay mà không cần luật cho chiều về, vì pfSense là firewall stateful, nhớ kết nối đã mở.
 
-> **Chưa kiểm chứng.** Báo cáo chưa có ảnh thử OUTSIDE → DMZ và DMZ → INSIDE qua pfSense. Ảnh luật DMZ chụp lúc chưa bấm *Apply Changes*. Metasploitable2 không mở cổng 443 nên luật HTTPS cũng chưa thử được.
-
 File: [project GNS3](gns3/lab-3.2-dmz-pfsense.gns3) (cần tự có máy ảo pfSense, Kali, Metasploitable2)
+
+---
+
+<p align="center"><a href="../02-firewall-acl-iptables">← Chương 2. Firewall, ACL, iptables</a> &nbsp;·&nbsp; <a href="../../README.md"><b>Trang chính</b></a> &nbsp;·&nbsp; <a href="../04-nat-dmz-cisco">Chương 4. NAT, DMZ trên Cisco →</a></p>

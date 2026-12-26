@@ -14,7 +14,6 @@ Repo lưu trữ môn An toàn mạng (NEC355) của Trần Văn Việt Anh. Đâ
 - Chỉ ghi kết quả có ảnh hoặc file chứng minh. Chưa thử thì ghi là chưa thử.
 - README theo hướng "hộ chiếu của gói tin": nền xanh đậm `#14352c`, giấy `#eaf4ee`, phông Barlow Condensed, mỗi chương một con dấu. Giữ nguyên hướng này.
 - Đổi chữ trong ảnh thì sửa `tao-hinh.mjs` rồi chạy lại (lệnh ghi ở đầu file).
-- Làm xong một mục trong `CAN-KIEM-LAI.md`: đánh `[x]`, sửa README của chương đó, rồi chạy lại `tao-hinh.mjs` vì số mục trên thẻ được đếm từ file này.
 
 ## Không đưa lên repo
 

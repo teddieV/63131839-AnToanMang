@@ -1,12 +1,15 @@
-# Chương 2: Tường lửa và kiểm soát truy cập
+<p align="center">
+  <img src="../../docs/hinh/trang-2.png" width="100%" alt="Chương 2: Tường lửa và kiểm soát truy cập">
+</p>
 
 ## Lab 2.1: Packet Filtering Firewall (Packet Tracer)
 
 Phòng Kinh doanh `10.0.1.0/24` và phòng Kỹ thuật `192.168.1.0/24` nối qua một router. Yêu cầu: PC0 vào được web, không ping được, các lưu lượng khác vẫn đi.
 
-![Topology Lab 2.1](hinh/2.1-topology.png)
-
-*Topology Lab 2.1*
+<p align="center">
+  <img src="hinh/2.1-topology.png" width="720" alt="Topology Lab 2.1">
+  <br><sub>Topology Lab 2.1</sub>
+</p>
 
 ```
 access-list 101 permit tcp host 10.0.1.10 host 192.168.1.10 eq 80
@@ -24,9 +27,10 @@ Extended ACL xét được cả đích, giao thức và cổng nên đặt gần
 | `ping 192.168.1.10` | Bị chặn, `Destination host unreachable` |
 | `ftp 192.168.1.10` | Được, khớp dòng `permit ip any any` |
 
-![Bộ đếm match cho thấy từng luật đã khớp](hinh/2.1-show-access-lists.png)
-
-*Bộ đếm match cho thấy từng luật đã khớp*
+<p align="center">
+  <img src="hinh/2.1-show-access-lists.png" width="484" alt="Bộ đếm match cho thấy từng luật đã khớp">
+  <br><sub>Bộ đếm match cho thấy từng luật đã khớp</sub>
+</p>
 
 File: [`lab-2.1-firewall.pkt`](lab-2.1-firewall.pkt) · [cấu hình](cau-hinh/lab-2.1-router.cfg)
 
@@ -36,17 +40,19 @@ File: [`lab-2.1-firewall.pkt`](lab-2.1-firewall.pkt) · [cấu hình](cau-hinh/l
 - GNS3 VM có 2 card: Adapter 1 NAT để ra Internet, Adapter 2 Host-Only để GUI nối vào.
 - Kiểm tra: *Servers Summary* xanh cả hai, thả một VPCS nối node NAT rồi chạy `ip dhcp` và `ping 8.8.8.8`.
 
-![VPCS trong GNS3 ra được Internet](hinh/2.2.0-vpcs-ping.png)
-
-*VPCS trong GNS3 ra được Internet*
+<p align="center">
+  <img src="hinh/2.2.0-vpcs-ping.png" width="720" alt="VPCS trong GNS3 ra được Internet">
+  <br><sub>VPCS trong GNS3 ra được Internet</sub>
+</p>
 
 ## Lab 2.2.1: Standard ACL (GNS3)
 
 Chặn PC1 `192.168.1.10` tới Server `192.168.2.10`, PC2 vẫn vào được.
 
-![Topology Lab 2.2.1](hinh/2.2.1-topology.png)
-
-*Topology Lab 2.2.1*
+<p align="center">
+  <img src="hinh/2.2.1-topology.png" width="720" alt="Topology Lab 2.2.1">
+  <br><sub>Topology Lab 2.2.1</sub>
+</p>
 
 ```
 access-list 10 deny host 192.168.1.10
@@ -57,13 +63,15 @@ interface g1/0
 
 Standard ACL chỉ xét IP nguồn nên đặt gần đích, để không chặn nhầm PC1 đi nơi khác.
 
-![PC1 bị router trả về ICMP type 3 code 13: cấm bởi chính sách](hinh/2.2.1-pc1-bi-chan.png)
+<p align="center">
+  <img src="hinh/2.2.1-pc1-bi-chan.png" width="720" alt="PC1 bị router trả về ICMP type 3 code 13: cấm bởi chính sách">
+  <br><sub>PC1 bị router trả về ICMP type 3 code 13: cấm bởi chính sách</sub>
+</p>
 
-*PC1 bị router trả về ICMP type 3 code 13: cấm bởi chính sách*
-
-![6 gói khớp deny, 5 gói khớp permit](hinh/2.2.1-matches.png)
-
-*6 gói khớp deny, 5 gói khớp permit*
+<p align="center">
+  <img src="hinh/2.2.1-matches.png" width="374" alt="6 gói khớp deny, 5 gói khớp permit">
+  <br><sub>6 gói khớp deny, 5 gói khớp permit</sub>
+</p>
 
 File: [project GNS3](gns3/lab-2.2.1-standard-acl.gns3) · [cấu hình](cau-hinh/lab-2.2.1-R1.cfg)
 
@@ -76,17 +84,19 @@ File: [project GNS3](gns3/lab-2.2.1-standard-acl.gns3) · [cấu hình](cau-hinh
 3. Bật `net.ipv4.ip_forward=1` trong `/etc/sysctl.conf`, chạy `sudo sysctl -p`.
 4. Bật NAT: `sudo iptables -t nat -A POSTROUTING -o enp0s3 -j MASQUERADE`.
 
-![VM-Client phân giải tên miền và ra Internet qua VM-Firewall](hinh/2.3-client-internet.png)
-
-*VM-Client phân giải tên miền và ra Internet qua VM-Firewall*
+<p align="center">
+  <img src="hinh/2.3-client-internet.png" width="720" alt="VM-Client phân giải tên miền và ra Internet qua VM-Firewall">
+  <br><sub>VM-Client phân giải tên miền và ra Internet qua VM-Firewall</sub>
+</p>
 
 ## Lab 2.4: iptables
 
 Chính sách mặc định: chặn `INPUT` và `FORWARD`, cho `OUTPUT`. Sau đó chỉ mở những gì cần. Toàn bộ luật nằm trong [`firewall-setup.sh`](firewall-setup.sh).
 
-![Bộ luật sau khi cấu hình, chính sách mặc định là DROP](hinh/2.4-toan-bo-rule.png)
-
-*Bộ luật sau khi cấu hình, chính sách mặc định là DROP*
+<p align="center">
+  <img src="hinh/2.4-toan-bo-rule.png" width="720" alt="Bộ luật sau khi cấu hình, chính sách mặc định là DROP">
+  <br><sub>Bộ luật sau khi cấu hình, chính sách mặc định là DROP</sub>
+</p>
 
 | Kịch bản | Luật thêm | Kết quả |
 |---|---|---|
@@ -94,15 +104,22 @@ Chính sách mặc định: chặn `INPUT` và `FORWARD`, cho `OUTPUT`. Sau đó
 | Chặn FTP từ mạng trong | `-I FORWARD -s 192.168.100.0/24 -p tcp --dport 21 -j DROP` | Telnet cổng 21 treo, luật khớp 9 gói |
 | Chỉ `.10` được SSH | `-I INPUT … --dport 22 -j DROP`, rồi `-I INPUT -s 192.168.100.10 … -j ACCEPT` | `.10` vào được, `.50` timeout |
 
-![Ping từ .50 mất hết gói, từ .10 vẫn thành công](hinh/2.4-chan-ip.png)
+<p align="center">
+  <img src="hinh/2.4-chan-ip.png" width="678" alt="Ping từ .50 mất hết gói, từ .10 vẫn thành công">
+  <br><sub>Ping từ .50 mất hết gói, từ .10 vẫn thành công</sub>
+</p>
 
-*Ping từ .50 mất hết gói, từ .10 vẫn thành công*
+<p align="center">
+  <img src="hinh/2.4-ssh-timeout.png" width="651" alt="SSH từ .50 bị timeout">
+  <br><sub>SSH từ .50 bị timeout</sub>
+</p>
 
-![SSH từ .50 bị timeout](hinh/2.4-ssh-timeout.png)
+> [!TIP]
+> **Dễ sai**
+> - `-I` chèn lên đầu, `-A` thêm xuống cuối. Muốn ngoại lệ đứng trước luật chặn thì chèn ngoại lệ **sau cùng**.
+> - Mở SSH trước khi đặt `INPUT DROP`, nếu không sẽ tự khóa mình ở ngoài.
+> - `sudo iptables-save > /etc/iptables/rules.v4` báo thiếu quyền vì dấu `>` do shell thường thực hiện. Dùng `sudo netfilter-persistent save`.
 
-*SSH từ .50 bị timeout*
+---
 
-**Dễ sai:**
-- `-I` chèn lên đầu, `-A` thêm xuống cuối. Muốn ngoại lệ đứng trước luật chặn thì chèn ngoại lệ **sau cùng**.
-- Mở SSH trước khi đặt `INPUT DROP`, nếu không sẽ tự khóa mình ở ngoài.
-- `sudo iptables-save > /etc/iptables/rules.v4` báo thiếu quyền vì dấu `>` do shell thường thực hiện. Dùng `sudo netfilter-persistent save`.
+<p align="center"><a href="../01-wireshark-nmap">← Chương 1. Wireshark, Nmap</a> &nbsp;·&nbsp; <a href="../../README.md"><b>Trang chính</b></a> &nbsp;·&nbsp; <a href="../03-dmz-pfsense">Chương 3. DMZ, pfSense →</a></p>

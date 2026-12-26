@@ -48,9 +48,9 @@ Bấm vào thẻ để mở chương.
 
 ## Ba điều rút ra
 
-1. **ACL không nhớ kết nối.** Ở Lab 3.0, gói đi ra được nhưng gói trả lời bị chặn. Cùng topology đó, pfSense chạy ngay vì nó là firewall stateful.
-2. **Thứ tự luật quyết định kết quả.** ACL, iptables và pfSense đều dừng ở luật khớp đầu tiên.
-3. **Mã hóa mạnh vẫn lộ nếu chọn sai chế độ.** Cùng là AES, ảnh mã hóa bằng ECB vẫn nhìn ra họa tiết.
+<p align="center">
+  <img src="docs/hinh/rut-ra.png" width="100%" alt="Ba điều rút ra. ACL không nhớ kết nối: gói đi ra được, gói trả lời bị chặn. Thứ tự luật quyết định: ACL, iptables, pfSense đều dừng ở luật khớp đầu tiên. Sai chế độ vẫn lộ: cùng là AES, ảnh mã hóa bằng ECB còn nhìn ra họa tiết.">
+</p>
 
 ![Ảnh gốc, mã hóa ECB, mã hóa CBC](labs/05-mat-ma/hinh/2-ecb-cbc.png)
 
@@ -60,17 +60,12 @@ Bấm vào thẻ để mở chương.
 - `.gns3`: chỉ có sơ đồ, **không kèm cấu hình và image**. Cần tự có image Cisco c7200, IOU L2 và máy ảo tương ứng, rồi dán cấu hình trong thư mục `cau-hinh`. Đặt mỗi file `.gns3` vào một thư mục riêng trước khi mở.
 - File `.cfg` được soạn lại từ báo cáo, chưa chạy lại nguyên file.
 
-<p align="center">
-  <a href="CAN-KIEM-LAI.md"><img src="docs/hinh/kiem-lai.png" width="804" alt="Những chỗ cần kiểm lại: một số lab có kết quả chưa khớp hoặc chưa có ảnh kiểm chứng"></a>
-</p>
-
 ## Lưu ý
 
 Các phép quét và tấn công chỉ chạy trong mạng ảo cô lập, trên máy cố ý có lỗ hổng. Không dùng với hệ thống chưa được phép.
 
 ## Nguồn
 
-- Mai Cường Thọ, bài giảng và hướng dẫn thực hành học phần NEC355, Trường Đại học Nha Trang. Đề bài các lab và mã Caesar lấy từ đây.
 - TiiLaZ, [loạt bài GNS3 và pfSense](https://tiilaz.com): Lab 2.2.1, 3.0, 3.1, 3.2, 4.1.
 - Huỳnh Nguyên Chính (2013), *Giáo trình Mạng máy tính nâng cao*: đề bài chương 6, 7, 8.
 

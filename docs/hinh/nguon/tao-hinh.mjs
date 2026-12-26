@@ -1,4 +1,4 @@
-// Tạo toàn bộ ảnh của README (bìa, thẻ chương, thẻ kiểm lại, ảnh chia sẻ).
+// Tạo toàn bộ ảnh của README (bìa, thẻ chương, bìa từng chương, ảnh chia sẻ).
 // Sửa chữ trong file này rồi chạy lại, đừng sửa thẳng file ảnh.
 //   npm i --no-save playwright && npx playwright install chromium
 //   node docs/hinh/nguon/tao-hinh.mjs
@@ -9,9 +9,6 @@ import { fileURLToPath } from 'node:url';
 
 const DAY = path.dirname(fileURLToPath(import.meta.url));
 const RA = path.join(DAY, '..');
-const GOC = path.join(DAY, '..', '..', '..');
-// Số mục còn lại đếm từ CAN-KIEM-LAI.md nên luôn khớp
-const CON_LAI = (fs.readFileSync(path.join(GOC, 'CAN-KIEM-LAI.md'), 'utf8').match(/^- \[ \]/gm) || []).length;
 
 const XANH_DAM = '#14352c', GIAY = '#eaf4ee';
 const LUC = '#0b5d4a', DO = '#b3261e', LAM = '#1d3f94', TIM = '#6a2c70';
@@ -80,9 +77,43 @@ const the = (rong, svg, xoay, ten, moTa, mau, cx) => `<div style="position:relat
 const ANH = [['bia', 1000, 560, BIA]];
 CHUONG.forEach(([k, mau, g, d, x, ten, mt], i) => ANH.push([`chuong-${i + 1}`, 420, 150,
   the(420, dau(k, mau, `CHƯƠNG ${i + 1}`, g, d), x, ten, mt, i % 2 ? '#f3dccb' : '#c9e5da', 97)]));
-ANH.push(['kiem-lai', 852, 150, the(852, dau('rect', DO, 'CẦN KIỂM LẠI', `${CON_LAI} MỤC`, 'CAN-KIEM-LAI.md'), -4,
-  'Những chỗ cần kiểm lại', 'Một số lab có kết quả chưa khớp hoặc chưa có ảnh kiểm chứng.', '#f3dccb', 97)]);
 ANH.push(['chia-se', 1280, 640, `<div style="width:1280px;height:640px;background:${XANH_DAM};display:flex;align-items:center;justify-content:center"><div style="zoom:1.13">${BIA}</div></div>`]);
+
+// Bìa đầu mỗi chương: gói tin lấy từ ảnh chụp của chính chương đó
+// [nguồn, đích, giao thức, dấu 1, dấu 2]; mỗi dấu: [kiểu, màu, dòng trên, chữ chính, dòng dưới]
+const TRANG = [
+  [['IP nguồn', '192.168.56.108'], ['IP đích', '192.168.56.109'], ['Giao thức', 'TCP, cổng 23'], ['rect', DO, 'TELNET', 'ĐỌC ĐƯỢC', 'mật khẩu chữ thường'], ['oval', LUC, 'CÁCH SỬA', 'SSH', 'mã hóa phiên']],
+  [['IP nguồn', '192.168.1.10'], ['IP đích', '192.168.2.10'], ['Giao thức', 'ICMP'], ['rect', DO, 'PC1', 'DENY', 'ACL 10, dòng 10'], ['oval', LUC, 'CÒN LẠI', 'PERMIT', 'ACL 10, dòng 20']],
+  [['IP nguồn', '192.168.122.33'], ['IP đích', '172.16.1.200'], ['Giao thức', 'ICMP'], ['oval', LUC, 'DMZ', 'PERMIT', 'ACL 101, dòng 40'], ['rect', DO, 'INSIDE', 'DENY', 'ACL 101, dòng 10']],
+  [['Inside local', '192.168.1.10'], ['IP đích', '203.0.113.200'], ['Giao thức', 'ICMP'], ['cut', TIM, 'INSIDE GLOBAL', '.113.1', 'PAT, g1/0'], ['hex', LAM, 'NAT', 'OVERLOAD', 'phân biệt bằng cổng']],
+  [['Tệp', 'contract.txt'], ['Thuật toán', 'RSA 2048'], ['Hàm băm', 'SHA-256'], ['oval', LUC, 'NGUYÊN VẸN', 'VERIFIED', 'OK'], ['rect', DO, 'BỊ SỬA', 'FAILURE', 'chữ ký không khớp']],
+  [['IP nguồn', '172.16.30.33'], ['IP đích', '192.168.1.10'], ['Giao thức', 'ICMP'], ['rect', DO, 'PC-X', 'DENY', 'Standard ACL'], ['oval', LUC, 'MÁY KHÁC', 'PERMIT', 'cùng phòng']],
+  [['Inside local', '192.168.1.10'], ['IP đích', '202.1.1.10'], ['Giao thức', 'ICMP'], ['cut', TIM, 'INSIDE GLOBAL', '202.1.1.1', 'PAT'], ['hex', LAM, 'CỔNG', 'g1/0', 'overload']],
+  [['IP nguồn', '192.168.10.10'], ['IP đích', '192.168.20.10'], ['Giao thức', 'ICMP'], ['rect', DO, 'CHƯA CÓ ROUTER', 'KHÔNG TỚI', 'gateway'], ['oval', LUC, 'SUB-INTERFACE', 'THÔNG', 'qua R1']],
+];
+TRANG.forEach(([a, b, c, d1, d2], i) => {
+  const [, mauCh, , , , ten, mt] = CHUONG[i];
+  ANH.push([`trang-${i + 1}`, 1000, 320, `<div style="width:1000px;height:320px;background:${XANH_DAM};border-radius:16px;padding:14px">
+<div style="position:relative;width:972px;height:292px;background:${GIAY};border-radius:10px;overflow:hidden">
+<svg width="972" height="292" style="position:absolute;inset:0">${nen(170, 130, '#c9e5da')}${nen(800, 130, '#f3dccb')}<path d="M598 0V226" stroke="${XANH_DAM}" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/></svg>
+<div style="position:absolute;left:28px;top:18px;display:flex;flex-direction:column;gap:2px">
+<span style="font-size:20px;font-weight:700;color:${mauCh}">CHƯƠNG ${i + 1}</span>
+<span style="font-size:52px;font-weight:800;line-height:1.1;white-space:nowrap">${ten}</span>
+<span style="font-size:22px;font-weight:500;color:#33483f">${mt}</span></div>
+<div style="position:absolute;left:28px;top:150px;display:flex;gap:38px">${o(...a)}${o(...b)}${o(...c)}</div>
+${datDau(612, 14, 180, -8, dau(...d1))}
+${datDau(774, 78, 180, 7, dau(...d2))}
+<div style="position:absolute;left:0;right:0;bottom:0;background:#fff;padding:12px 28px;font-family:'Share Tech Mono',monospace;font-size:26px;white-space:nowrap;overflow:hidden">${m(`NEC355<<CH0${i + 1}<<${b[1].replace(/[^0-9A-Za-z]/g, '').toUpperCase()}<<TRAN<VAN<VIET<ANH`, 66)}</div>
+</div></div>`]);
+});
+
+// Ba điều rút ra, mỗi điều một con dấu
+const RUT = [
+  ['rect', DO, 'LAB 3.0', 'ACL', 'không nhớ', 'ACL không nhớ kết nối', 'Gói đi ra được, gói trả lời bị chặn.'],
+  ['hex', LAM, 'LUẬT', 'THỨ TỰ', 'khớp là dừng', 'Thứ tự luật quyết định', 'ACL, iptables, pfSense đều vậy.'],
+  ['oval', TIM, 'AES', 'ECB', 'lộ họa tiết', 'Sai chế độ vẫn lộ', 'Cùng AES, ảnh ECB còn nhìn ra.'],
+];
+ANH.push(['rut-ra', 1000, 330, `<div style="width:1000px;height:330px;display:flex;gap:14px">${RUT.map(([k, mau, a, b, c, ten, mt], i) => `<div style="flex:1;background:${GIAY};border-radius:12px;display:flex;flex-direction:column;align-items:center;padding:14px 12px;text-align:center"><div style="width:220px;transform:rotate(${[-5, 4, -3][i]}deg)">${dau(k, mau, a, b, c)}</div><span style="font-size:30px;font-weight:700;margin-top:10px">${ten}</span><span style="font-size:22px;font-weight:500;color:#33483f;line-height:1.2">${mt}</span></div>`).join('')}</div>`]);
 
 const duongDan = process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {};
 const b = await chromium.launch(duongDan);
