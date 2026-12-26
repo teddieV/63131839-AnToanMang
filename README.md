@@ -4,7 +4,7 @@
 
 # An toàn mạng (NEC355)
 
-8 chương thực hành, học kỳ 1 năm học 2026–2027. Trần Văn Việt Anh, 63CNTT, Trường Đại học Nha Trang.
+8 chương thực hành, học kỳ 1 năm học 2026–2027. 
 
 *Network Security coursework: ACL, NAT, VLAN, DMZ with Cisco and pfSense, iptables, Nmap, Wireshark, basic cryptography. In Vietnamese.*
 
